@@ -4,10 +4,7 @@ dist-review/
 .DS_Store
 
 # Written by the build from launch.ts. Do not edit below this line.
-held/quotes.json
 held/names.json
-held/photos/tunnel.webp
-held/photos/rake.webp
 held/photos/daksh.webp
 held/photos/shaan.webp
 held/photos/shaurya.webp
