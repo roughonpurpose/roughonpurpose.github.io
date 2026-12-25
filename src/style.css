@@ -150,3 +150,29 @@ svg text { font: 400 14px var(--text); fill: var(--fg); } svg .n { font-size: 13
 .no-webgl .beat { overflow-x: clip; }
 @media (max-width: 820px) { .frame thead th { font-size: 11.5px; } .frame td, .frame .num { padding-left: 6px; } }
 @media (max-width: 820px) { .person img { width: 84px !important; height: auto; } }
+
+/* Phones. A real phone shows about 660px of height once the browser's own bars are up, so everything here is sized for that. */
+@media (max-width: 820px) {
+  .top { padding: 10px var(--pad) 18px; background: linear-gradient(var(--night) 74%, transparent); transition: none; } [data-top=day] .top { background: linear-gradient(var(--bench) 74%, transparent); }
+  .mark, [data-top=day] .mark, .tools button, [data-top=day] .tools button { background: none; }
+  #ruler::before { inset: -22px 0 0; background: linear-gradient(transparent, var(--night) 52%); } [data-foot=day] #ruler::before { background: linear-gradient(transparent, var(--bench) 52%); } .scale i[data-n]::after { display: none; }
+  .stage > .words:not(.play)::before, .person::before { background: linear-gradient(transparent, var(--bg) 44px); } .high .stage > .words:not(.play)::before, #microscope .stage > .words::before { background: linear-gradient(var(--bg) calc(100% - 46px), transparent); }
+}
+@media (max-width: 600px) {
+  .title .lede { margin-top: 14px; } .title .small { font-size: 13px; margin-top: 8px; }
+  .dial { grid-template-columns: auto auto 1fr; bottom: 72px; } .dial .hint { display: none; } .dial .btn { grid-row: 1; grid-column: 3; } .dial output { text-align: left; }
+  .words h2 { font-size: 34px; } .words h3 { font-size: 30px; }
+  .specs { margin-top: 12px; font-size: 13.5px; } .specs div { padding: 3px 0; } #band .words .small { font-size: 12.5px; margin-top: 8px; }
+  .lens { width: clamp(180px, 31svh, 270px); } .glass { border-width: 7px; } .lensui { background: linear-gradient(transparent, var(--bg) 9px); padding: 8px var(--pad) 0; margin: 0 calc((clamp(180px, 31svh, 270px) - 100vw) / 2); }
+  #microscope .words p { font-size: 14px; line-height: 1.4; } .micnote { width: auto; right: var(--pad); bottom: 74px; background: none; box-shadow: none; } .micnote::before { content: ''; position: absolute; inset: -28svh calc(var(--pad) * -1) -80px; z-index: -1; background: linear-gradient(transparent, var(--bg) 44px); }
+  .chart { inset: 62px 0 44svh; } .predui { bottom: 46px; gap: 7px; } fieldset span { padding: 9px 11px; }
+  .held-photo { height: 44svh; top: 52px; } .trace { top: 60px; height: 132px; }
+  .frame { top: 84px; } .frame h2 { font-size: 12.4vw; } .frame > p { margin-top: 16px; } .slots { top: calc(100% + 22px); }
+  .person h3 { font-size: 11.4vw; } .prices { margin-top: 14px; } .prices div { padding: 7px 0; } #who .words .small { font-size: 13px; }
+  .cols, .credits { padding-top: 84px; } .trust .words p { margin-top: 14px; } .rule svg { height: 220px; } .verdict { font-size: 34px; margin: 4px 0 14px; }
+}
+@media (max-width: 600px) { .title h1 { font-size: min(21vw, 12.4svh); } }
+@media (max-width: 600px) and (max-height: 640px) { .title .small, .gain i { display: none; } }
+#turn { display: none; position: fixed; inset: 0; z-index: 60; background: var(--night); color: var(--smoke); place-content: center; justify-items: center; gap: 18px; text-align: center; padding: var(--pad); } #turn p { font: 520 26px/1.15 var(--display); }
+@media (orientation: landscape) and (max-height: 480px) and (pointer: coarse) { #turn { display: grid; } }
+@media (max-width: 600px) { .peeler { margin-top: 14px; } .peeler output { color: var(--fg); background: color-mix(in srgb, var(--bg) 84%, transparent); padding: 3px 8px; margin-left: -8px; } }

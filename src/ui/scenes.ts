@@ -28,7 +28,7 @@ export function scenes(app: App, env: Env) {
   let hopNow = 0;
 
   // --- microscope ---
-  const lens = $('#lens'), slides = $$('#lens .slide'), cmp = $<HTMLInputElement>('#cmp'), where = $('#where'), STOPS = [18, 48, 84, 60]; let stop = -1;
+  const micWords = $('#microscope .words'), micStage = $('#microscope .stage'); const lens = $('#lens'), slides = $$('#lens .slide'), cmp = $<HTMLInputElement>('#cmp'), where = $('#where'), STOPS = [18, 48, 84, 60]; let stop = -1;
   cmp.oninput = () => { lens.style.setProperty('--cut', cmp.value + '%'); app.dirty = true; }; cmp.oninput(null as any);
   const setStop = (i: number) => { if (i === stop) return; stop = i; slides.forEach((s, k) => s.classList.toggle('on', k === i)); where.textContent = i < 3 ? T.microscope.stops[i][1] : T.microscope.bandStop[1]; lens.classList.toggle('band', i === 3); };
   setStop(0);
@@ -80,7 +80,7 @@ export function scenes(app: App, env: Env) {
       + `<path d="M${X(a)} 140v14H${X(b)}v-14" class="br"/><text x="${X(100)}" y="172" text-anchor="middle" class="t">difference</text><rect x="${X(100 - req / 2)}" y="194" width="${X(req)}" height="12" class="${yes ? 'needok' : 'need'}"/><text x="${X(100)}" y="228" text-anchor="middle" class="t">2√2 × scatter, ${T.tunnel.c.need}</text>`; void ok;
     const t = yes ? T.tunnel.c.yes : T.tunnel.c.no; if (verdict.textContent !== t) verdict.textContent = t; verdict.classList.toggle('yes', yes);
   }
-  gap.oninput = scat.oninput = drawRule; let pull: { x: number; v: number; set: string } | null = null; ruleSvg.style.touchAction = 'pan-y';
+  gap.oninput = scat.oninput = drawRule; drawRule(); let pull: { x: number; v: number; set: string } | null = null; ruleSvg.style.touchAction = 'pan-y';
   ruleSvg.addEventListener('pointerdown', e => { const r = ruleSvg.getBoundingClientRect(); pull = { x: e.clientX, v: +gap.value, set: e.clientX < r.left + r.width / 2 ? 'a' : 'b' }; ruleSvg.setPointerCapture(e.pointerId); }); ruleSvg.addEventListener('pointermove', e => { if (!pull) return; const d = (e.clientX - pull.x) / ruleSvg.clientWidth * 200 * 2 / 0.9; gap.value = String(pull.v + (pull.set === 'a' ? -d : d)); drawRule(); }); for (const n of ['pointerup', 'pointercancel']) ruleSvg.addEventListener(n, () => pull = null);
 
   // --- Shaurya's curve ---
@@ -113,7 +113,7 @@ export function scenes(app: App, env: Env) {
       if (near('mic', y)) {
         const q = at('mic', y), i = q < 0.24 ? 0 : q < 0.47 ? 1 : q < 0.72 ? 2 : 3; setStop(i);
         const X = [18, 48, 84, 60], e = q < 0.2 ? 0 : q < 0.28 ? smooth(0.2, 0.28, q) : q < 0.43 ? 1 : q < 0.51 ? 1 + smooth(0.43, 0.51, q) : q < 0.68 ? 2 : q < 0.76 ? 2 + smooth(0.68, 0.76, q) : 3, a = Math.floor(Math.min(e, 2.999)), mm = X[a] + (X[a + 1] - X[a]) * (e - a);
-        const p = w ? w.project(mm, 7, 320) : { x: still(MIC0 + (MIC1 - MIC0) * mm / 118), y: vh * 0.55 }, r = lens.offsetWidth / 2, m = tall ? 40 : 12; lens.style.transform = `translate(${clamp(p.x, r + m, vw - r - m) - r}px,${p.y - (tall ? 170 : lens.offsetWidth / 2)}px)`; lens.style.setProperty('--dot', `${p.x - clamp(p.x, r + 12, vw - r - 12)}px`); lens.style.setProperty('--turn', `${(q - 0.5) * 6}deg`);
+        const p = w ? w.project(mm, 7, 320) : { x: still(MIC0 + (MIC1 - MIC0) * mm / 118), y: vh * 0.55 }, r = lens.offsetWidth / 2, m = tall ? 40 : 12; lens.style.transform = tall && vw <= 820 ? `translate(${vw / 2 - r}px,${micWords.getBoundingClientRect().bottom - micStage.getBoundingClientRect().top + 12}px)` : `translate(${clamp(p.x, r + m, vw - r - m) - r}px,${p.y - (tall ? 170 : lens.offsetWidth / 2)}px)`; lens.style.setProperty('--dot', `${p.x - clamp(p.x, r + 12, vw - r - 12)}px`); lens.style.setProperty('--turn', `${(q - 0.5) * 6}deg`);
       }
       if (near('pred', y)) {
         const r = svg.getBoundingClientRect(), le = w ? w.project(0, 0, 640).x : still(LE), te = w ? w.project(118, 0, 640).x : still(TE); const nx = PL.map(k => (w ? w.project([6, 24, 36, 48, 60][PL.indexOf(k)] + 2.75, 0, 640).x : le + (te - le) * (+k + 2) / 100) - r.left);

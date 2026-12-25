@@ -44,6 +44,7 @@ pause.dataset.off = pause.textContent!; pause.dataset.on = 'Let the air move'; p
 const openMenu = (on: boolean) => { contents.hidden = !on; menu.setAttribute('aria-expanded', String(on)); };
 menu.onclick = () => openMenu(!!contents.hidden); addEventListener('keydown', e => { if (e.key === 'Escape' && !contents.hidden) { openMenu(false); menu.focus(); } }); addEventListener('click', e => { if (!contents.hidden && !(e.target as Element).closest('#contents,#menu')) openMenu(false); });
 document.addEventListener('click', e => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (!a || a.hash === '#text') return; const t = $(a.hash); if (!t) return; e.preventDefault(); openMenu(false); go(off(t)); history.replaceState(null, '', a.hash); t.tabIndex = -1; t.focus({ preventScroll: true }); });
+$('#turn button').onclick = () => $('#turn').remove();
 const ruler = $('#ruler'); const seek = (e: PointerEvent) => { const r = em.getBoundingClientRect(), f = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); lenis ? lenis.scrollTo(f * total, { immediate: true }) : scrollTo(0, f * total); };
 ruler.addEventListener('pointerdown', e => { ruler.setPointerCapture(e.pointerId); seek(e); ruler.onpointermove = seek; }); ruler.addEventListener('pointerup', () => { ruler.onpointermove = null; });
 

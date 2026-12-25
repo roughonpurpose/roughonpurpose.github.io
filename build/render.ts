@@ -81,6 +81,6 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
   <header class="top"><a href="#open" class="mark" aria-label="AERO, back to the start"><span>AERO</span><svg viewBox="0 0 80 5" aria-hidden="true"><path d="M0 5 ${Array.from({ length: 8 }, (_, i) => `L${i * 10 + 5} 0L${i * 10 + 10} 5`).join('')}"/></svg></a><div class="tools"><button id="pause" type="button" aria-pressed="false">${U.pause}</button><button id="menu" type="button" aria-expanded="false" aria-controls="contents">${U.contents}</button></div></header>
   <nav id="contents" aria-label="${U.contents}" hidden><ol>${T.nav.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>
   <main id="text">${open}${bubble}${band}${places}${bench}${inside}${mic}${prediction}${tunnel}${results}${team}${who}${thanks}</main>
-  <p id="label" class="tag" aria-hidden="true">${U.calculated}</p><p id="stillnote" hidden>${U.stills}</p>
+  <p id="label" class="tag" aria-hidden="true">${U.calculated}</p><p id="stillnote" hidden>${U.stills}</p><div id="turn"><p>${U.turn}</p><button type="button" class="btn">${U.turnOk}</button></div>
   <div id="ruler" aria-hidden="true"><div class="scale">${ticks}<em></em></div></div>`;
 }

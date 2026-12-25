@@ -7,7 +7,7 @@ export const content = {
   ui: {
     skip: 'Skip to the text', pause: 'Pause the air', play: 'Let the air move', contents: 'Contents', close: 'Close', waiting: 'waiting for a yes', draft: 'draft words, for the team to rewrite',
     calculated: 'calculated', sketch: 'sketch, not to scale', predicted: 'predicted', photo: 'photo: the team', cad: 'the team’s own 3D model',
-    stills: 'Still version: no WebGL here',
+    turn: 'This page is built for an upright phone.', turnOk: 'Carry on sideways', stills: 'Still version: no WebGL here',
   },
   nav: [
     ['open', 'Rough on Purpose'], ['bubble', 'The bubble'], ['band', 'The band goes on'], ['places', 'One wing, five positions'], ['bench', 'How it started'], ['inside', 'Inside the wing'],
