@@ -2,6 +2,7 @@
 import { content as T } from '../content';
 import type { Launch } from '../launch';
 import pred from '../src/data/predictions.json';
+import { phone } from './phone';
 
 export interface Held { quotes: { text: string; name: string; who: string }[]; tunnel: string; photos: string[] }
 type Results = typeof import('../results.json');
@@ -25,7 +26,7 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
   const bubble = `<section id="bubble" class="scene night" aria-label="The bubble">${T.bubble.map((b, i) => beat('bub' + (i + 1), words(b.h, p(b.p), i ? 'h3' : 'h2'), { cls: i === 1 ? 'right high' : 'high', label: i ? U.sketch : U.calculated, tall: 135 })).join('')}</section>`;
 
   const B = T.band, band = `<section id="band" class="scene night">${beat('band0', words(B.intro.h, p(B.intro.p) + `<dl class="specs">${B.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` + p(B.note, 'small'), 'h2'), { label: U.cad, tall: 150 })}
-    <ol class="fit">${B.steps.map((s, i) => `<li>${beat('fit' + (i + 1), `<div class="words step"><span class="n" aria-hidden="true">${i + 1}</span>${p(s)}</div>`, { label: U.cad, tall: 130 })}</li>`).join('')}</ol>
+    <ol class="fit">${B.steps.map((s, i) => `<li>${beat('fit' + (i + 1), `<div class="words step"><span class="n" aria-hidden="true">${i + 1}</span>${p(s)}</div>`, { label: U.cad, tall: i === 1 ? 290 : 130 })}</li>`).join('')}</ol>
     ${beat('cling', words(B.after.h, p(B.after.p)), { cls: 'high', label: U.sketch, tall: 170 })}
     ${beat('peel', `<div class="words play">${`<h3>${B.play.h}</h3>`}${p(B.play.p)}<div class="peeler"><label for="peel">${B.play.control}</label><input id="peel" type="range" min="0" max="100" value="0"><output for="peel" id="peelOut">${B.play.on}</output></div></div>`, { cls: 'high', label: U.sketch, tall: 170 })}</section>`;
 
@@ -53,7 +54,7 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
       <div class="gain" aria-live="polite"><span>${P.gain}</span><output id="gain">about 4 %</output><i id="gainbar"></i></div></div>`, { label: U.predicted, tall: 230 })}
     <div class="solid night predmore" data-beat="predmore"><div class="cols"><div>${p(P.best, 'big')}${p(P.airNote)}${p(P.cfd)}</div><details open><summary>${P.table}</summary><table><thead><tr>${P.tableHead.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${names.map(n => `<tr${n === '30' ? ' class="win"' : ''}><th scope="row">${nm[n] ?? `Band at ${n}&nbsp;%`}</th><td>${u[n].re_50000.toFixed(1)}</td><td>${u[n].re_100000.toFixed(1)}</td></tr>`).join('')}</tbody></table></details></div></div></section>`;
 
-  const Q = T.tunnel, tunnel = `<section id="tunnel" class="scene night">${beat('tun1', `${lab ? `<div class="held-photo" id="tunnelPhoto" data-src="${base}held/tunnel.webp">${L.labPhotos ? '' : wait('Tunnel photo')}<img src="${base}held/tunnel.webp" alt="${esc(Q.alt)}" width="1400" height="2102" loading="lazy" decoding="async"><p class="cap">${esc(Q.cap)}</p></div>` : ''}${words(Q.a.h, p(Q.a.p), 'h2')}`, { cls: lab ? 'withphoto' : '', label: lab ? U.photo : U.sketch, tall: 200 })}
+  const Q = T.tunnel, tunnel = `<section id="tunnel" class="scene night">${beat('tun1', `${lab ? `<div class="held-photo" id="tunnelPhoto" data-src="${base}held/tunnel.webp">${L.labPhotos ? '' : wait('Tunnel photo')}<img src="${base}held/tunnel.webp" alt="${esc(Q.alt)}" width="1400" height="2102" loading="lazy" decoding="async"><p class="cap">${esc(Q.cap)}</p></div>` : ''}${words(Q.a.h, p(Q.a.p), 'h2')}`, { cls: lab ? 'withphoto' : '', label: lab ? U.photo : U.sketch, tall: lab ? 460 : 200 })}
     ${beat('wake', `<div class="words"><h3>${Q.b.h}</h3>${p(Q.b.p)}<div class="rakeui"><label for="rake">${Q.b.control}</label><input id="rake" type="range" min="0" max="100" value="0"></div></div><div class="trace"><svg id="trace" role="img" aria-label="${Q.b.axis}. ${Q.b.dip}."></svg></div>${lab ? `<figure class="rakepic">${L.labPhotos ? '' : wait('Rake photo')}${img('held/rake.webp', Q.rakeAlt, 900, 1200)}<figcaption>${tag(U.photo)} ${esc(Q.rakeCap)}</figcaption></figure>` : ''}`, { label: U.sketch, tall: 260 })}
     <div class="solid night trust" id="trust" data-beat="trust"><div class="cols"><div class="words"><h3>${Q.c.h}</h3>${p(Q.c.p)}${p(Q.c.try, 'small')}</div>
       <div class="rule"><svg id="ruleSvg" aria-hidden="true"></svg><p class="verdict" id="verdict" aria-live="polite"></p><div class="sliders"><label>${Q.c.gap}<input id="gap" type="range" min="0" max="100" value="30"></label><label>${Q.c.scatter}<input id="scat" type="range" min="4" max="60" value="30"></label></div>${tag(U.sketch)}</div></div></div></section>`;
@@ -82,5 +83,6 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
   <nav id="contents" aria-label="${U.contents}" hidden><ol>${T.nav.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>
   <main id="text">${open}${bubble}${band}${places}${bench}${inside}${mic}${prediction}${tunnel}${results}${team}${who}${thanks}</main>
   <p id="label" class="tag" aria-hidden="true">${U.calculated}</p><p id="stillnote" hidden>${U.stills}</p><div id="turn"><p>${U.turn}</p><button type="button" class="btn">${U.turnOk}</button></div>
-  <div id="ruler" aria-hidden="true"><div class="scale">${ticks}<em></em></div></div>`;
+  <div id="ruler" aria-hidden="true"><div class="scale">${ticks}<em></em></div></div>
+  <template id="phone">${phone(L, R, H)}</template>`;
 }

@@ -1,0 +1,11 @@
+// Photographs the 3D on every phone screen, for phones without WebGL. Usage: node scripts/phone-stills.mjs http://127.0.0.1:5194/ (needs playwright-core and sharp; set CHROME to a browser)
+import { chromium } from 'playwright-core'; import sharp from 'sharp'; import fs from 'node:fs'; import path from 'node:path';
+const out = path.resolve(process.env.OUT ?? 'public/img/phone'); fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage(); await p.goto(process.argv[2] + '?debug'); await p.waitForSelector('html.ready'); await p.waitForTimeout(3500);
+await p.addStyleTag({ content: '#text, .top, #rail, #scrim { opacity: 0 !important; }' });
+const snap = async (id, name, wait, act) => { await p.evaluate(id => aero.go(id), id); await p.waitForTimeout(250); if (act) await p.evaluate(act); await p.waitForTimeout(wait); await sharp(await p.screenshot()).webp({ quality: 72 }).toFile(`${out}/${name}.webp`); };
+const click = s => `document.querySelector('${s}').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))`;
+await snap('open', 'open', 700, "aero.set('tilt', 4, true)"); await snap('bubble', 'bubble', 3200); await snap('band', 'band-0', 500); await snap('band', 'band-1', 1500, click('#hold')); await snap('strip', 'strip', 1200);
+for (let i = 0; i < 4; i++) await snap('fit', 'fit-' + i, 2000, click(`[data-fit="${i}"]`)); for (let i = 0; i < 5; i++) await snap('places', 'places-' + i, 800, click(`[data-place="${i}"]`));
+await snap('one', 'one', 1300); await snap('inside', 'inside', 700, "aero.set('open3d', 100, true)"); await snap('prediction', 'prediction', 900, "aero.set('pick', 2, true)"); console.log('FLAT', JSON.stringify(await p.evaluate(() => aero.spots()))); await snap('tunnel', 'tunnel', 700); await snap('wake', 'wake', 700, "aero.set('rake', 100, true)");
+await snap('results', 'results', 700); for (let i = 0; i < 3; i++) await snap('team', 'team-' + i, 1300, click(`[data-who="${i}"]`)); await snap('kit', 'kit', 2500); await snap('thanks', 'thanks', 900); await b.close();

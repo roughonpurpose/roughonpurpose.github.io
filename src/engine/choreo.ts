@@ -12,6 +12,10 @@ export interface Key { b: string; q?: number; s: Part; m?: Part }
 
 const night = { day: 0, dim: 0.62, floor: -7.4 }, day = { day: 1, dim: 0.80, smoke: 0, skin: 0, bubble: 0, cling: 0, focus: 0, angle: 0, thin: 1 };
 /** The band hopping through its five places during one long beat. */
+/** How much strip has come off the roll, in millimetres, as p goes from 0 to 1: slow while the roll is in view, quicker once it has left. */
+export const rollOut = (p: number) => { p = Math.min(Math.max(p, 0), 1); return 130 + 490 * (0.25 * p * p / (p + 0.08) + 0.7685 * p ** 4); };
+/** The camera of the tunnel photo, in wing millimetres. The rod stands 48 mm proud of the wing, as it does in the picture. */
+export const inTunnel: Partial<State> = { px: -710.9, py: -1761.7, pz: 384.5, tx: 143.8, ty: -26, tz: 141.1, ux: 0.0573, uy: 0.1109, uz: 0.9922, pf: 1, ox: 0, oy: 0, angle: 0, spar: 48, wing: 1, band: 0, smoke: 0 };
 const hops: Key[] = [6, 24, 36, 48, 60].flatMap((x, i, all) => {
   const q = 0.04 + i * 0.22, next = all[i + 1], k: Key[] = [{ b: 'hop', q, s: { bX: x, hover: 0 } }, { b: 'hop', q: q + 0.10, s: { bX: x, hover: 0 } }];
   if (next) k.push({ b: 'hop', q: q + 0.16, s: { bX: (x + next) / 2, hover: 16 } }); return k;
@@ -71,9 +75,15 @@ export const KEYS: Key[] = [
   { b: 'predmore', q: 0, s: {} },
   // the tunnel: the wing stands on its tip
   { b: 'predmore', q: 1, s: { px: 60, py: -60, pz: 1000, fit: 0.5, oy: 0.1, focus: 0, band: 0, smoke: 0.2 } },
-  { b: 'tun1', q: 0, s: { px: -560, py: -980, pz: 250, tx: 110, ty: 0, tz: 30, ux: 0, uy: 0, uz: 1, fov: 33, ox: 0.14, oy: 0, tunnel: 1, smoke: 1.7, thin: 1, focus: 0 }, m: { ox: 0, oy: -0.14, px: -640, py: -1150 } },
-  { b: 'tun1', q: 1, s: { px: -430, py: -960, pz: 190 } },
-  { b: 'wake', q: 0, s: { px: 470, py: -300, pz: 190, tx: 130, ty: 0, tz: 34, fov: 33, ox: 0.05, oy: -0.04, rake: 1, rakeY: -92, smoke: 0.75, tunnel: 0.7 }, m: { ox: 0, oy: -0.13, px: 640, py: -520 } },
+  // then the camera settles exactly where the team's photo was taken from (see TUNNEL in world.ts), and the photo comes up through the drawing
+  { b: 'tun1', q: 0, s: { px: -900, py: -900, pz: 560, tx: 90, ty: 0, tz: 20, ux: 0, uy: 0, uz: 1, fov: 36, ox: 0.16, oy: 0, tunnel: 1, smoke: 0.9, thin: 1, focus: 0, angle: 0 }, m: { ox: 0, oy: -0.14, px: -1000, py: -1050 } },
+  { b: 'tun1', q: 0.14, s: {} },
+  { b: 'tun1', q: 0.48, s: { ...inTunnel, tunnel: 0.45, smoke: 0 } },
+  { b: 'tun1', q: 0.68, s: { photo: 1, tunnel: 0 } },
+  { b: 'tun1', q: 0.84, s: {} },
+  { b: 'tun1', q: 0.98, s: { photo: 0, tunnel: 0.45 } },
+  { b: 'tun1', q: 1, s: {} },
+  { b: 'wake', q: 0, s: { pf: 0, spar: 0, px: 470, py: -300, pz: 190, tx: 130, ty: 0, tz: 34, fov: 33, ox: 0.05, oy: -0.04, rake: 1, rakeY: -92, smoke: 0.75, tunnel: 0.7 }, m: { ox: 0, oy: -0.13, px: 640, py: -520 } },
   { b: 'wake', q: 0.12, s: {} },
   { b: 'wake', q: 0.9, s: { rakeY: 92, px: 500, py: -240 } },
   { b: 'wake', q: 1, s: {} },
@@ -98,7 +108,7 @@ export const KEYS: Key[] = [
   { b: 'credits', q: 1, s: { ...night, kit: 0, wing: 1, band: 1, bX: 36, roll: 620, press: 900, px: 250, py: 118, pz: 560, tx: 66, ty: 4, tz: 120, fov: 30, ox: -0.02, oy: 0.14, smoke: 0.5, skin: 0, angle: 4, glow: 1 }, m: { ox: 0, oy: 0.10 } },
   { b: 'end', s: {} },
 ];
-const cascade = (tall: boolean) => { let cur: State = { ...START }; return KEYS.map(k => (cur = { ...cur, ...k.s, ...(tall ? k.m : {}) })); };
+export const cascade = (tall: boolean) => { let cur: State = { ...START }; return KEYS.map(k => (cur = { ...cur, ...k.s, ...(tall ? k.m : {}) })); };
 let tables: Record<string, State[]> | undefined;
 const mixed: State = { ...START };
 

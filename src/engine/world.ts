@@ -8,6 +8,12 @@ import type { State } from './choreo';
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (x: number, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 const ease = (t: number) => t * t * (3 - 2 * t);
 export const PLACES = [6, 24, 36, 48, 60];
+/** A photo the 3D camera can stand in for. cy: where the lens axis meets the picture, as a fraction of its height. rect: where the whole picture lies on the screen. */
+export interface Photo { fov: number; w: number; h: number; cy?: number; rect?: { x: number; y: number; w: number; h: number } }
+/** Where a picture lands when it fills a box, like CSS object-fit: cover. */
+export const cover = (p: { w: number; h: number }, x: number, y: number, w: number, h: number, ax = 0.5, ay = 0.5, zoom = 1) => { const k = Math.max(w / p.w, h / p.h), pw = p.w * k, ph = p.h * k; return { x: x + (w - pw) * ax - pw * (zoom - 1) / 2, y: y + (h - ph) * ay - ph * (zoom - 1) / 2, w: pw * zoom, h: ph * zoom }; };
+/** The team's tunnel photo. Camera solved from the wing's own corners and joints in it: six matched points, about 1 px of error on a 2102 px picture. */
+export const TUNNEL: Photo = { fov: 50.3, w: 1400, h: 2102, cy: 0.3903 };
 
 export class World {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(28, 1, 2, 9000);
@@ -122,7 +128,7 @@ export class World {
   /** Where a point on the wing lands on the screen, in CSS pixels. */
   project(x: number, y: number, z: number, world = false) { const v = new THREE.Vector3(x, y, world ? z : z - SPAN / 2); if (!world) v.applyMatrix4(this.rig.matrixWorld); v.project(this.cam); return { x: (v.x + 1) / 2 * this.w, y: (1 - v.y) / 2 * this.h }; }
 
-  apply(s: State, dt: number, aim: number, photo?: { fov: number; w: number; h: number }) {
+  apply(s: State, dt: number, aim: number, photo?: Photo) {
     // angle, with a short memory so a change washes downstream
     this.angle = dt < 0 ? aim : lerp(this.angle, aim, 1 - Math.exp(-dt * 5.5)); this.histClock += Math.max(dt, 0);
     if (dt < 0) this.hist.fill(this.angle); while (this.histClock > 0.1) { this.histClock -= 0.1; this.hist.copyWithin(1, 0); this.hist[1] = this.angle; } this.hist[0] = this.angle; air.uHist.value = this.hist;
@@ -132,9 +138,9 @@ export class World {
     // camera
     const asp = this.w / this.h, c = this.cam; c.aspect = asp; c.up.set(s.ux, s.uy, s.uz).normalize(); c.position.set(s.px, s.py, s.pz);
     let tan = Math.tan(s.fov * Math.PI / 360) * (asp < 1.5 ? (1.5 / asp) ** s.fit : 1);
-    if (photo && s.pf > 0) tan = lerp(tan, Math.tan(photo.fov * Math.PI / 360) * this.h / (photo.h * Math.max(this.w / photo.w, this.h / photo.h)), s.pf);
+    let sx = 0, sy = 0; if (photo && s.pf > 0) { const r = photo.rect ?? cover(photo, 0, 0, this.w, this.h); tan = lerp(tan, Math.tan(photo.fov * Math.PI / 360) * this.h / r.h, s.pf); sx = s.pf * (r.x + r.w / 2 - this.w / 2); sy = s.pf * (r.y + r.h * (photo.cy ?? 0.5) - this.h / 2); }
     c.fov = Math.atan(tan) * 360 / Math.PI; c.lookAt(s.tx, s.ty, s.tz); const k = 1 - s.pf;
-    c.setViewOffset(this.w, this.h, -s.ox * this.w * k, -s.oy * this.h * k, this.w, this.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fill.position.set(s.px, s.py, s.pz).multiplyScalar(2); this.fill.intensity = lerp(0.6, 0, s.day) + s.tunnel * 1.5; this.rig.updateMatrixWorld(true);
+    c.setViewOffset(this.w, this.h, -s.ox * this.w * k - sx, -s.oy * this.h * k - sy, this.w, this.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fill.position.set(s.px, s.py, s.pz).multiplyScalar(2); this.fill.intensity = lerp(0.6, 0, s.day) + s.tunnel * 1.5; this.rig.updateMatrixWorld(true);
 
     // light
     if (s.day !== this.day) {
@@ -167,6 +173,7 @@ export class World {
   /** Keep the smoke off a rectangle of the screen, in CSS pixels. */
   hole(r: { left: number; top: number; width: number; height: number } | null) { r ? air.uHole.value.set((r.left + r.width / 2) / this.w, 1 - (r.top + r.height / 2) / this.h, r.width / 2 / this.w, r.height / 2 / this.h) : air.uHole.value.set(0, 0, 0, 0); }
   /** Compile a later scene's shaders early, so arriving there does not stutter. Leaves the air exactly as it was. */
-  async warm(s: State) { const a = this.angle, h = this.hist.slice(); this.apply(s, -1, s.angle); const p = this.renderer.compileAsync(this.scene, this.cam); this.angle = a; this.hist.set(h); await p; }
+  async warm(s: State, draw = false) { let a = this.angle, h = this.hist.slice(); this.apply(s, -1, s.angle); const p = this.renderer.compileAsync(this.scene, this.cam); this.angle = a; this.hist.set(h); await p;
+    if (draw) { a = this.angle; h = this.hist.slice(); this.apply(s, -1, s.angle); this.render(); this.angle = a; this.hist.set(h); } } // drawn once and painted over before the screen updates, so its shapes are already on the graphics chip
   render() { this.renderer.render(this.scene, this.cam); }
 }

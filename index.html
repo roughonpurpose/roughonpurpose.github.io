@@ -6,6 +6,7 @@
   <title>%title%</title>
   <meta name="description" content="%description%">
   <!--robots-->
+  <script>if (!/laptop/.test(location.search) && (matchMedia('(max-width: 600px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600))) document.documentElement.className = 'phone';</script>
   <meta name="theme-color" content="#0D1524">
   <meta property="og:type" content="website">
   <meta property="og:title" content="%title%">
@@ -18,6 +19,7 @@
 </head>
 <body>
   <!--app-->
+  <script>if (document.documentElement.className === 'phone') document.getElementById('text').replaceChildren(document.getElementById('phone').content);</script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

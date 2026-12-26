@@ -1,5 +1,5 @@
 // The parts of the page you can play with. Each works by pointer, touch and keyboard, because each is a real input.
-import type { App } from '../main'; import type { World } from '../engine/world'; import type { State } from '../engine/choreo';
+import type { App } from '../desk'; import { TUNNEL, cover, type World } from '../engine/world'; import { rollOut, type State } from '../engine/choreo';
 import { content as T } from '../../content'; import P from '../data/predictions.json';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s)!, $$ = <E extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<E>(s)];
@@ -95,21 +95,23 @@ export function scenes(app: App, env: Env) {
   // --- photos that dissolve into the 3D, and the click-to-load video ---
   const slots = document.querySelector<HTMLElement>('.slots'), match = $('#matchPhoto'); const video = document.querySelector<HTMLButtonElement>('#video');
   if (video) video.onclick = () => { const id = /(?:v=|be\/|embed\/|shorts\/)([\w-]{11})/.exec(video.dataset.video ?? '')?.[1]; if (!id) return; const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`; f.allow = 'autoplay; fullscreen'; f.title = T.who.videoH; video.replaceWith(f); };
-  const tp = document.querySelector<HTMLElement>('#tunnelPhoto'); let depth: import('./depth').Depth | undefined; if (tp) import('./depth').then(m => m.Depth.make(tp).then(d => { depth = d; app.dirty = true; }));
+  const tp = document.querySelector<HTMLElement>('#tunnelPhoto'), tunWords = $('[data-beat=tun1] .words'); let depth: import('./depth').Depth | undefined; if (tp) import('./depth').then(m => m.Depth.make(tp).then(d => { depth = d; app.dirty = true; }));
 
   return {
-    photo: { fov: 66.03, w: 1536, h: 2048 },
+    /** Which of the team's photos the 3D camera is standing in for, and where that photo lies on the screen. */
+    photo(y: number) { if (!tp || y < span('tun1').top - env.vh()) return { fov: 66.03, w: 1536, h: 2048 }; const st = getComputedStyle(tp.querySelector('img')!).objectPosition.split(' ').map(v => parseFloat(v) / 100); return { ...TUNNEL, rect: cover(TUNNEL, tp.offsetLeft, tp.offsetTop, tp.offsetWidth, tp.offsetHeight, st[0], st[1], depth ? 1.05 + 0.05 * (app.still ? 0.5 : at('tun1', y)) : 1) }; },
     override(s: State, y: number) {
+      if (app.beat === 'fit2') { const q = at('fit2', y); if (q < 0.62) s.roll = app.still ? s.roll : rollOut(q / 0.62); }
       if (app.beat === 'peel' || peelShown > 0) { const k = clamp(1 - Math.abs(y - (span('peel').top + span('peel').end) / 2) / (env.vh() * 1.1)), p = +peel.value / 100 * smooth(0, 0.35, k); peelShown = p; if (near('peel', y)) { s.peel = Math.max(s.peel, p); s.lift += 60 * smooth(0.92, 1, p); s.band *= 1 - smooth(0.96, 1, p); s.cling = Math.min(s.cling, 1 - smooth(0.12, 0.62, p)); } }
       if (near('mic', y)) { s.rough = smooth(0.2, 0.8, 1 - +cmp.value / 100) * (at('mic', y) < 0.72 ? 1 : 0); }
       if (near('pred', y) && y < span('pred').end + env.vh() * 0.4 && s.day < 0.5) s.bX = [6, 24, 36, 48, 60][pick], s.band = 1;
-      if (tp && y < span('tun1').end + env.vh() * 0.6 && y > span('tun1').top - env.vh() * 1.2) { const k = smooth(span('tun1').end, span('tun1').end + env.vh() * 0.55, y); s.wing = Math.min(s.wing, y > span('tun1').top - env.vh() * 0.7 ? k : 1); s.tunnel *= k; s.smoke *= 0.12 + 0.88 * k; }
       if (rakeUser !== null && near('wake', y)) s.rakeY = -92 + 184 * rakeUser;
     },
     after(w: World | undefined, s: State | undefined, y: number) {
       const now = performance.now(), dt = Math.min((now - lastT) / 1000, 0.05); lastT = now; const vw = env.vw(), vh = env.vh(), tall = vw < 821;
       if (near('hop', y)) { const q = at('hop', y), i = clamp(Math.round((q - 0.09) / 0.22), 0, 4); if (i !== hopNow) { hopNow = i; hops.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); } }
       if (near('match', y)) match.style.opacity = String(s ? s.photo : 1);
+      if (tp && near('tun1', y)) { const q = at('tun1', y); tp.style.opacity = String(s ? s.photo : smooth(0.5, 0.62, q)); tunWords.style.opacity = String(1 - smooth(0.34, 0.46, q)); }
       if (near('mic', y)) {
         const q = at('mic', y), i = q < 0.24 ? 0 : q < 0.47 ? 1 : q < 0.72 ? 2 : 3; setStop(i);
         const X = [18, 48, 84, 60], e = q < 0.2 ? 0 : q < 0.28 ? smooth(0.2, 0.28, q) : q < 0.43 ? 1 : q < 0.51 ? 1 + smooth(0.43, 0.51, q) : q < 0.68 ? 2 : q < 0.76 ? 2 + smooth(0.68, 0.76, q) : 3, a = Math.floor(Math.min(e, 2.999)), mm = X[a] + (X[a + 1] - X[a]) * (e - a);

@@ -15,3 +15,7 @@ The AERO team's website. Plain static files: no server, no tracking, no cookies.
 | Where the camera goes | `src/engine/choreo.ts` |
 
 Quotes, lab photos and names wait in `held/`. Git ignores each one until its switch in `launch.ts` is on, because the repository is public too.
+
+## Two versions, one set of words
+
+A small script in `index.html` picks the version before anything is drawn: phones get `build/phone.ts` + `src/phone.ts` + `src/phone.css`, everything else gets `build/render.ts` + `src/desk.ts` + `src/style.css`. Both read `content.ts`, `results.json` and `launch.ts`, so a change there reaches both. Short phone-only wording is in `content.ts` under `phone`. To see the laptop version on a phone, add `?laptop` to the address. If you change the 3D on the phone screens, run `scripts/phone-stills.mjs` again: those pictures are what a phone without 3D shows.
