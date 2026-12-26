@@ -90,10 +90,8 @@ export const content = {
     airNote: 'The calmer the air, the more the band is predicted to help. Every other number here is for a typical tunnel.',
     table: 'See the numbers as a table', tableHead: ['Peak lift-to-drag, predicted', 'Re 50,000', 'Re 100,000'], cfd: 'We also ran 28 CFD cases in SU2.',
   },
-  lab: {
-    h: 'The GTRI ATAS Lab', full: 'Aerospace, Transportation and Advanced Systems Laboratory, Georgia Tech Research Institute',
-    p: 'This is where our wing gets tested. The lab is giving us wind tunnel time in January 2027. Its tunnel holds the wing, its balance measures the lift, and its rake stands in the wake. The sensors and the reader are ours.',
-  },
+  /** The team's own words, on a screen of their own with no heading. */
+  lab: 'We are currently testing at the Aerospace, Transportation and Advanced Systems Laboratory in the Georgia Tech Research Institute to make sure our product works in real air conditions. By using different bands at different chord lengths, we hope to back up our simulations with real-world data.',
   tunnel: {
     a: { h: 'Then ask a real wind tunnel', p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab. 11 runs: the smooth wing, the rough wing, and the band at all five positions, at up to two speeds.' },
     alt: 'The smooth wing standing upright in the wind tunnel test section during the December fit check. No band on it.', cap: 'The December fit check at the GTRI ATAS Lab. Smooth wing, no band.',
@@ -141,7 +139,6 @@ export const content = {
     mic: { p: 'Smooth: 0.10 mm layers, wet-sanded. Rough: 0.28 mm layers, never sanded.', hint: 'Drag across the picture', teeth: 'Teeth', more: 'Why two wings?' },
     real: 'Our wing, with a band on it. On this site we draw the band rust, so you can always find it.',
     pred: { h: 'We wrote down the answer first', hint: 'Drag along the wing', more: 'All the numbers', calm: 'Predicted gain, by how calm the air is' },
-    lab: 'The lab is giving us wind tunnel time in January 2027. Its balance measures the lift, and its rake stands in the wake.',
     tunnel: { p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab.', more: 'What we will run' },
     wake: { p: 'Slow air behind the wing means drag. A row of thin tubes reads it.', hint: 'Drag the tubes across', more: 'How we measure it' },
     trust: { p: 'Only if it is bigger than 2√2 times the scatter between repeated runs.', more: 'Why this rule?' },
