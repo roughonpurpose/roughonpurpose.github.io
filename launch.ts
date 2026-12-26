@@ -5,6 +5,7 @@ export const launch = {
   quotes: true,         // all three speakers said yes to their words            -> held/quotes.json
   labPhotos: true,      // our contact at the wind tunnel said yes to both photos -> held/photos/
   tunnelName: false,       // the same person said yes to their name                -> held/names.json
+  groupPhoto: true,     // the three of us together, in "It started with a drone" -> held/photos/team.webp
   teamPhotos: false,    // add held/photos/daksh.webp, shaan.webp, shaurya.webp first
   video: '',            // paste the unlisted YouTube link between the quotes
   wordsApproved: false, // the team has rewritten the copy, mission, vision and values in its own words

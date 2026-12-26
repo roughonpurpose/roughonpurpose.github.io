@@ -1,11 +1,13 @@
 // The parts of the page you can play with. Each works by pointer, touch and keyboard, because each is a real input.
-import type { App } from '../desk'; import { TUNNEL, cover, type World } from '../engine/world'; import { rollOut, type State } from '../engine/choreo';
-import { content as T } from '../../content'; import P from '../data/predictions.json';
+import type { App } from '../desk'; import { TUNNEL, cover, type World } from '../engine/world'; import { yt } from '../engine/smoke'; import { rollOut, type State } from '../engine/choreo';
+import { content as T } from '../../content'; import P from '../data/predictions.json'; import { Bars, Notes, PCT, drawWake, judge, type Ground } from './bars';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s)!, $$ = <E extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<E>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(Math.max(x, a), b), smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const RUST = 'var(--band)', teeth = (x: number, y: number, w: number, n = 4) => { const s = w / n; let d = `M${x - w / 2} ${y + 7}V${y}`; for (let i = 0; i < n; i++) d += `L${x - w / 2 + s * (i + .5)} ${y - s / 2}L${x - w / 2 + s * (i + 1)} ${y}`; return d + `V${y + 7}Z`; };
-const LE = 0.2069, TE = 0.7833, MIC0 = 0.3831, MIC1 = 0.9473; // chord ends in the still pictures, measured by scripts/stills.mjs
+const LE = 0.2069, TE = 0.7833, MIC0 = 0.4081, MIC1 = 0.9722; // chord ends in the still pictures, measured by scripts/stills.mjs
+/** The prediction scene in the still picture: a point on the wing's near end, as fractions of the picture. Printed by scripts/stills.mjs. */
+const STILL = (x: number, y: number) => [0.4572 + 0.003410 * x, 0.70 - 0.005908 * y];
 interface Env { go: (y: number) => void; spans: () => { id: string; top: number; end: number; el: HTMLElement }[]; vh: () => number; vw: () => number }
 
 export function scenes(app: App, env: Env) {
@@ -35,37 +37,20 @@ export function scenes(app: App, env: Env) {
   const glass = $('#lens .glass'); let cutting = false; const cut = (e: PointerEvent) => { const r = glass.getBoundingClientRect(); cmp.value = String(clamp((e.clientX - r.left) / r.width) * 100); cmp.oninput!(e as any); };
   glass.addEventListener('pointerdown', e => { if (stop === 3) return; cutting = true; glass.setPointerCapture(e.pointerId); cut(e); }); glass.addEventListener('pointermove', e => { if (cutting) cut(e); }); glass.addEventListener('pointerup', () => cutting = false);
 
-  // --- the prediction, drawn on the wing ---
-  const chart = $('#chart'), svg = $<SVGSVGElement>('#chart svg'), gain = $('#gain'), bar = $('#gainbar'), D = P.peak_lift_to_drag as Record<string, Record<string, number>>; let re = 're_50000', airNow = 1, pick = 2, xs = [0, 0, 0, 0, 0], dirtyChart = true, shownY: Record<string, number> = {};
-  const G = [[0, 0], [4.3, 0.6], [20.1, 5.2]], SAY = [[T.prediction.none, T.prediction.none], ['about 4 %', '0.6 %'], ['up to 20 %', 'up to 5.2 %']];
-  const setGain = () => { const r = re === 're_50000' ? 0 : 1; gain.textContent = SAY[airNow][r]; bar.style.setProperty('--g', String(G[airNow][r] / 20.1)); chart.classList.toggle('dim', airNow !== 1); app.dirty = dirtyChart = true; };
-  $$<HTMLInputElement>('input[name=re]').forEach(i => i.onchange = () => { re = i.value; setGain(); }); $$<HTMLInputElement>('input[name=air]').forEach(i => i.onchange = () => { airNow = +i.value; setGain(); }); setGain();
-  const PL = ['5', '20', '30', '40', '50'];
-  function drawChart(w: number, h: number, left: number, right: number, dt: number) {
-    const small = w < 700, lo = re === 're_50000' ? 24 : 33, hi = re === 're_50000' ? 27 : 36.5, top = 34, bot = h - 34, Y = (v: number) => bot - (v - lo) / (hi - lo) * (bot - top);
-    const v: Record<string, number> = {}; let moving = false; for (const k in D) { const want = Y(D[k][re]), was = shownY[k] ?? bot; v[k] = shownY[k] = Math.abs(want - was) < 0.4 || app.paused ? want : (moving = true, was + (want - was) * Math.min(1, dt * 7)); }
-    const grid = Array.from({ length: Math.floor(hi - lo) + 1 }, (_, i) => lo + i).map(n => `<line x1="${left}" x2="${right}" y1="${Y(n)}" y2="${Y(n)}" class="g"/><text x="${left - 10}" y="${Y(n) + 4}" class="n" text-anchor="end">${n}</text>`).join('');
-    const flat = (k: string, label: string, cls: string, dy: number) => `<line x1="${left}" x2="${right}" y1="${v[k]}" y2="${v[k]}" class="${cls}"/><text x="${right}" y="${v[k] + dy}" text-anchor="end" class="t">${label} ${D[k][re].toFixed(1)}</text>`;
-    const lineEnd = Y(D.bare[re]);
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.innerHTML = grid + `<text x="${small ? 20 : left}" y="14" class="t">${T.prediction.axisY}</text>` + flat('bare', T.prediction.bare, 'bare', -8) + flat('W2', T.prediction.w2, 'w2', -8)
-      + `<polyline class="curve" points="${PL.map((k, i) => `${xs[i]},${v[k]}`).join(' ')}"/>`
-      + PL.map((k, i) => `<g class="pt${i === pick ? ' on' : ''}"><line x1="${xs[i]}" x2="${xs[i]}" y1="${v[k] + 8}" y2="${h}" class="drop"/><path d="${teeth(xs[i], v[k], (i === pick ? 34 : 22) * (small ? 0.72 : 1), i === pick ? 4 : 3)}" fill="${RUST}"/><text x="${xs[i]}" y="${v[k] - (i === pick ? 18 : 13)}" text-anchor="middle" class="${i === pick ? 'v' : 'vs'}">${D[k][re].toFixed(1)}</text><text x="${xs[i]}" y="${h - 12}" text-anchor="middle" class="n k">${k}${small ? '' : ' %'}</text></g>`).join('');
-    void lineEnd; return moving;
-  }
-  const hits = document.createElement('div'); hits.className = 'hits'; hits.setAttribute('role', 'group'); hits.setAttribute('aria-label', T.prediction.axisX); chart.append(hits);
-  PL.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Band at ${k} %`); b.onclick = b.onmouseenter = b.onfocus = () => { pick = i; app.dirty = dirtyChart = true; hits.childNodes.forEach((n, j) => (n as HTMLElement).setAttribute('aria-pressed', String(j === i))); }; hits.append(b); });
+  // --- the prediction, standing on the wing ---
+  const chart = $('#chart'), svg = $<SVGSVGElement>('#chart svg'), bars = new Bars(); let ground: Ground | undefined, dirtyChart = true;
+  const poster = (id: string, n: string) => { const i = $<HTMLImageElement>(`[data-beat=${id}] .poster`), u = i.dataset.src!.replace(/[^/]+$/, n + '.webp'); i.dataset.src = u; if (i.src) i.src = u; };
+  const say = () => { poster('pred', bars.pick === 2 ? 'pred' : 'pred-' + bars.pick); const v = judge(bars.pick, bars.re); $('#betAt').textContent = v.at; $('#betV').textContent = v.value; $('#betB').textContent = v.bare; $('#betT').textContent = v.text; app.dirty = dirtyChart = true; };
+  $$<HTMLInputElement>('input[name=re]').forEach(i => i.onchange = () => { bars.re = i.value; say(); });
+  const hits = document.createElement('div'); hits.className = 'hits'; hits.setAttribute('role', 'group'); hits.setAttribute('aria-label', T.prediction.axisX); chart.append(hits); let bandAt = 36;
+  PCT.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Band at ${k} %`); b.setAttribute('aria-pressed', String(i === 2)); b.onclick = b.onmouseenter = b.onfocus = () => { if (bars.pick === i) return; bars.pick = i; hits.childNodes.forEach((n, j) => (n as HTMLElement).setAttribute('aria-pressed', String(j === i))); say(); }; hits.append(b); });
   let lastT = performance.now();
 
-  // --- the rake and its trace ---
-  const rake = $<HTMLInputElement>('#rake'), trace = $<SVGSVGElement>('#trace'); let rakeUser: number | null = null, swept = 0, lastWakeY = -1;
+  // --- the rake and its readout ---
+  const rake = $<HTMLInputElement>('#rake'), trace = $<SVGSVGElement>('#trace'); let rakeUser: number | null = null, swept = 0, lastWake = '', tidyWant = 0, tidy = 0;
   rake.oninput = () => { rakeUser = +rake.value / 100; app.dirty = true; };
-  const deficit = (u: number) => { const d = (u - 0.5) / 0.115; return 0.62 * Math.exp(-d * d) + 0.012 * Math.sin(u * 61) + 0.008 * Math.sin(u * 23 + 2); };
-  function drawTrace(u: number) {
-    const w = trace.clientWidth || 300, h = trace.clientHeight || 220, L = 12, R = w - 12, top = 46, bot = h - 30, X = (q: number) => L + (R - L) * q, Y = (q: number) => top + (bot - top) * deficit(q) * 1.25; swept = Math.max(swept, u); trace.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    let d = ''; const n = 140; for (let i = 0; i <= n * swept; i++) d += `${i ? 'L' : 'M'}${X(i / n).toFixed(1)} ${Y(i / n).toFixed(1)}`;
-    trace.innerHTML = `<text x="${L}" y="18" class="t">${T.tunnel.b.axis}</text><line x1="${L}" x2="${R}" y1="${top}" y2="${top}" class="g dash"/><path d="${d}L${X(swept)} ${top}L${L} ${top}Z" class="fill"/><path d="${d}" class="curve"/><line x1="${X(u)}" x2="${X(u)}" y1="${top - 8}" y2="${bot}" class="g"/><circle cx="${X(u)}" cy="${Y(u)}" r="6" class="dot"/>${swept > 0.62 ? `<text x="${X(0.5)}" y="${bot + 20}" text-anchor="middle" class="t">${T.tunnel.b.dip}</text>` : ''}`;
-  }
+  $$<HTMLInputElement>('input[name=wing]').forEach(i => i.onchange = () => { tidyWant = +i.value; poster('wake', tidyWant ? 'wake-1' : 'wake'); $('#expect').textContent = T.tunnel.b.expect[tidyWant]; app.dirty = true; });
+  const notes = new Notes($('#world'));
 
   // --- when does a difference count? ---
   const ruleSvg = $<SVGSVGElement>('#ruleSvg'), gap = $<HTMLInputElement>('#gap'), scat = $<HTMLInputElement>('#scat'), verdict = $('#verdict');
@@ -104,8 +89,8 @@ export function scenes(app: App, env: Env) {
       if (app.beat === 'fit2') { const q = at('fit2', y); if (q < 0.62) s.roll = app.still ? s.roll : rollOut(q / 0.62); }
       if (app.beat === 'peel' || peelShown > 0) { const k = clamp(1 - Math.abs(y - (span('peel').top + span('peel').end) / 2) / (env.vh() * 1.1)), p = +peel.value / 100 * smooth(0, 0.35, k); peelShown = p; if (near('peel', y)) { s.peel = Math.max(s.peel, p); s.lift += 60 * smooth(0.92, 1, p); s.band *= 1 - smooth(0.96, 1, p); s.cling = Math.min(s.cling, 1 - smooth(0.12, 0.62, p)); } }
       if (near('mic', y)) { s.rough = smooth(0.2, 0.8, 1 - +cmp.value / 100) * (at('mic', y) < 0.72 ? 1 : 0); }
-      if (near('pred', y) && y < span('pred').end + env.vh() * 0.4 && s.day < 0.5) s.bX = [6, 24, 36, 48, 60][pick], s.band = 1;
-      if (rakeUser !== null && near('wake', y)) s.rakeY = -92 + 184 * rakeUser;
+      if (near('pred', y) && y < span('pred').end + env.vh() * 0.4 && s.day < 0.5) s.bX = bandAt, s.band = 1;
+      if (near('wake', y)) { if (rakeUser !== null) s.rakeY = -70 + 140 * rakeUser; if (s.pf < 0.01) { s.tidy = tidy; if (s.wake > 0.5) { s.bX = 36; s.band = tidy; } } }
     },
     after(w: World | undefined, s: State | undefined, y: number) {
       const now = performance.now(), dt = Math.min((now - lastT) / 1000, 0.05); lastT = now; const vw = env.vw(), vh = env.vh(), tall = vw < 821;
@@ -118,16 +103,23 @@ export function scenes(app: App, env: Env) {
         const p = w ? w.project(mm, 7, 320) : { x: still(MIC0 + (MIC1 - MIC0) * mm / 118), y: vh * 0.55 }, r = lens.offsetWidth / 2, m = tall ? 40 : 12; lens.style.transform = tall && vw <= 820 ? `translate(${vw / 2 - r}px,${micWords.getBoundingClientRect().bottom - micStage.getBoundingClientRect().top + 12}px)` : `translate(${clamp(p.x, r + m, vw - r - m) - r}px,${p.y - (tall ? 170 : lens.offsetWidth / 2)}px)`; lens.style.setProperty('--dot', `${p.x - clamp(p.x, r + 12, vw - r - 12)}px`); lens.style.setProperty('--turn', `${(q - 0.5) * 6}deg`);
       }
       if (near('pred', y)) {
-        const r = svg.getBoundingClientRect(), le = w ? w.project(0, 0, 640).x : still(LE), te = w ? w.project(118, 0, 640).x : still(TE); const nx = PL.map(k => (w ? w.project([6, 24, 36, 48, 60][PL.indexOf(k)] + 2.75, 0, 640).x : le + (te - le) * (+k + 2) / 100) - r.left);
-        if (nx.some((x, i) => Math.abs(x - xs[i]) > 0.3)) { xs = nx; dirtyChart = true; hits.childNodes.forEach((b, i) => (b as HTMLElement).style.left = xs[i] + 'px'); }
-        if (dirtyChart) dirtyChart = drawChart(r.width, r.height, Math.max(le - r.left, 30), te - r.left, dt);
+        const r = svg.getBoundingClientRect(), to = [6, 24, 36, 48, 60][bars.pick]; if (bandAt !== to) { bandAt = app.still || Math.abs(to - bandAt) < 0.2 ? to : bandAt + (to - bandAt) * Math.min(1, dt * 9); app.dirty = true; }
+        const pic = w ? null : $('[data-beat=pred] .poster').getBoundingClientRect(), stacked = tall || vw / vh < 0.8;
+        const pt = (x: number, yy: number) => { if (w) { const q = w.project(x, yy, 640); return { x: q.x - r.left, y: q.y - r.top }; } const q = STILL(x, yy), k = Math.max(pic!.width, pic!.height * 16 / 9); return { x: pic!.left + pic!.width / 2 + (q[0] - 0.5) * k - r.left, y: pic!.top + pic!.height / 2 + (q[1] - 0.5) * k * 9 / 16 - r.top }; };
+        const g: Ground = { spots: [6, 24, 36, 48, 60].map(x => pt(x + 2.75, yt((x + 2.75) / 120) * 120 + 0.6)), front: pt(0, 0), back: pt(118, 0), under: pt(38, -7.4).y }, key = (q: Ground) => [q.front.x, q.back.x, q.front.y, r.width].map(Math.round).join();
+        if (!ground || key(g) !== key(ground)) { ground = g; dirtyChart = true; hits.childNodes.forEach((b, i) => (b as HTMLElement).style.left = g.spots[i].x + 'px'); }
+        if (dirtyChart) dirtyChart = bars.draw(svg, r.width, r.height, stacked ? $('.bet').getBoundingClientRect().bottom - r.top + 24 : vh * 0.12, g.spots[2].y - 84, g, dt, stacked, app.still || app.paused);
       }
-      if (near('wake', y)) { const u = rakeUser ?? clamp((at('wake', y) - 0.12) / 0.78); if (rakeUser === null) rake.value = String(u * 100); if (Math.abs(u - lastWakeY) > 0.001) { lastWakeY = u; if (u < 0.01) swept = 0; drawTrace(app.still ? 1 : u); } } else if (rakeUser !== null) { rakeUser = null; swept = 0; }
+      if (near('wake', y)) {
+        if (tidy !== tidyWant) { tidy = app.still ? tidyWant : tidy + Math.sign(tidyWant - tidy) * Math.min(dt * 0.9, Math.abs(tidyWant - tidy)); app.dirty = true; }
+        const u = rakeUser ?? (app.still ? 1 : clamp((at('wake', y) - 0.12) / 0.78)), key = u.toFixed(3) + tidy.toFixed(3); if (rakeUser === null) rake.value = String(u * 100); if (key !== lastWake) { lastWake = key; if (u < 0.01 && rakeUser === null) swept = 0; swept = Math.max(swept, u); drawWake(trace, trace.clientWidth || 380, trace.clientHeight || 220, u, swept, tidy, 14); }
+      } else if (rakeUser !== null || tidyWant) { rakeUser = null; swept = tidy = tidyWant = 0; poster('wake', 'wake'); $<HTMLInputElement>('input[name=wing]').checked = true; $('#expect').textContent = T.tunnel.b.expect[0]; }
+      notes.place(w && s && s.day < 0.5 ? w : undefined, s?.skin ?? 0, s?.bubble ?? 0, s?.cling ?? 0, vw);
       if (near('team3', y)) drawCurve(app.still ? 1 : at('team3', y));
       if (slots && near('results', y)) { const box = slots.getBoundingClientRect(); [6, 24, 36, 48, 60].forEach((mm, i) => (slots.children[i] as HTMLElement).style.setProperty('--sx', (w ? w.project(mm + 2.75, 0, 640).x : still(LE + (TE - LE) * (mm + 2.75) / 118)) + 'px')); slots.style.setProperty('--sh', Math.max(40, (w ? w.project(36, 8, 640).y : (() => { const q = slots.closest('.beat')?.querySelector('.poster')?.getBoundingClientRect(); return q ? q.top + q.height * 0.71 : vh * 0.7; })()) - 6 - box.top) + 'px'); }
       if (near('trust', y) && !ruleSvg.innerHTML) drawRule();
       if (depth && near('tun1', y)) depth.frame(at('tun1', y), clamp(1 - Math.abs(y - span('tun1').top) / vh), app.still);
     },
-    resize() { dirtyChart = true; lastWakeY = -1; if (ruleSvg.innerHTML) drawRule(); },
+    resize() { dirtyChart = true; lastWake = ''; if (ruleSvg.innerHTML) drawRule(); },
   };
 }

@@ -1,11 +1,13 @@
 // The phone version. One idea per screen: the 3D plays in the top part, a sentence sits at the bottom, and your thumb does the work.
 import { World, TUNNEL, cover, type Photo } from './engine/world'; import { KEYS, inTunnel, rollOut, cascade, type State } from './engine/choreo'; import { Governor } from './engine/quality';
-import { content as T } from '../content'; import P from './data/predictions.json';
+import { content as T } from '../content'; import P from './data/predictions.json'; import { Bars, Notes, drawWake, judge, type Ground } from './ui/bars'; import { yt } from './engine/smoke';
 
 const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s)!, $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s)];
 const root = document.documentElement, box = $('#text'), calm = matchMedia('(prefers-reduced-motion: reduce)'), F = T.phone;
 const clamp = (x: number, a = 0, b = 1) => Math.min(Math.max(x, a), b), smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* not every phone can */ } };
 const mix = (a: State, b: State, t: number): State => { const o = {} as any; for (const k in a) o[k] = (a as any)[k] + ((b as any)[k] - (a as any)[k]) * t; return o; };
+/** Upright, the prediction's wing sits just above the words, however tall the phone is. */
+const wingAt = () => { if (W > H) return -0.066; const c = cards[idx.prediction].el, t = c.querySelector('.tag')!.getBoundingClientRect().top - c.getBoundingClientRect().top; return -0.066 + (t - 48) / H - 0.434; };
 const PLACES = [6, 24, 36, 48, 60], PCT = ['5', '20', '30', '40', '50'], RUST = 'var(--band)';
 
 // ---------- camera positions, borrowed from the laptop journey and reframed for a tall screen ----------
@@ -45,20 +47,17 @@ let hopFrom = 36, hopT = 1; on.place = v => { press('place', v); $('#mm').textCo
 const scope = $('#scope'), shots = $$('.shot', scope); on.cut = v => scope.style.setProperty('--cut', v + '%'); on.cut(50);
 chips('stop', i => { shots.forEach((s, k) => s.classList.toggle('on', k === i)); scope.classList.toggle('isteeth', i === 3); $('#stopText').textContent = i < 3 ? T.microscope.stops[i][1] : T.microscope.bandStop[1]; });
 // prediction
-const dots = $<SVGSVGElement>('#dots'), peak = P.peak_lift_to_drag as Record<string, Record<string, number>>; let re = 're_50000', xs = [80, 130, 170, 200, 230], wingY = 300, ease5: Record<string, number> = {};
-on.pick = v => { $('#score').textContent = peak[PCT[v]][re].toFixed(1); $('#scoreAt').textContent = `${F.pred.at} ${PCT[v]} %`; if (used.pick) buzz(); };
-chips('re', i => { re = i ? 're_100000' : 're_50000'; $('#gain').textContent = i ? '0.6 %' : 'about 4 %'; on.pick(val.pick); });
+const dots = $<SVGSVGElement>('#dots'), bars = new Bars(); let xs = [80, 130, 170, 200, 230], ground: Ground | undefined, bandAt = 36;
+const say = () => { const v = judge(bars.pick, bars.re); $('#betAt').textContent = `${v.at}: ${v.value}.`; $('#betT').textContent = v.text; dirty = true; };
+on.pick = v => { bars.pick = v; say(); if (used.pick) buzz(); };
+chips('re', i => { bars.re = i ? 're_100000' : 're_50000'; say(); });
 const teeth = (x: number, y: number, w: number, n = 4) => { const s = w / n; let d = `M${x - w / 2} ${y + 8}V${y}`; for (let i = 0; i < n; i++) d += `L${x - w / 2 + s * (i + .5)} ${y - s / 2}L${x - w / 2 + s * (i + 1)} ${y}`; return d + `V${y + 8}Z`; };
-function drawDots(dt: number) {
-  const r = dots.getBoundingClientRect(), w = r.width, h = Math.max(wingY - r.top, 120), lo = re === 're_50000' ? 24 : 33, hi = re === 're_50000' ? 26.6 : 36.2, Y = (v: number) => h - 34 - (v - lo) / (hi - lo) * (h - 74); let moving = false;
-  const y: Record<string, number> = {}; for (const k in peak) { const want = Y(peak[k][re]), was = ease5[k] ?? h; y[k] = ease5[k] = still || Math.abs(want - was) < 0.4 ? want : (moving = true, was + (want - was) * Math.min(1, dt * 7)); }
-  const line = (k: string, t: string, cls: string, dy: number) => `<line x1="20" x2="${w - 26}" y1="${y[k]}" y2="${y[k]}" class="${cls}"/><text x="20" y="${y[k] + dy}">${t} ${peak[k][re].toFixed(1)}</text>`;
-  dots.setAttribute('viewBox', `0 0 ${w} ${r.height}`); dots.innerHTML = line('bare', 'No band', 'bare', -8) + line('W2', T.prediction.w2, 'w2', 17) + PCT.map((k, i) => { const X = xs[i] - r.left, me = i === val.pick; return `<line x1="${X}" x2="${X}" y1="${y[k] + 8}" y2="${h}" class="${me ? 'drop on' : 'drop'}"/><path d="${teeth(X, y[k], me ? 34 : 20, me ? 4 : 3)}" fill="${RUST}"/>`; }).join(''); return moving;
-}
+const drawDots = (dt: number) => { const r = dots.getBoundingClientRect(); return ground ? bars.draw(dots, r.width, r.height, 14, ground.spots[2].y - 62, ground, dt, r.width < 700, still) : false; };
 // the wake
-const trace = $<SVGSVGElement>('#trace'); let swept = 0; const deficit = (u: number) => { const d = (u - 0.5) / 0.115; return 0.62 * Math.exp(-d * d) + 0.012 * Math.sin(u * 61) + 0.008 * Math.sin(u * 23 + 2); };
-on.rake = () => { const u = val.rake / 100, w = trace.clientWidth || 340, h = trace.clientHeight || 110, X = (q: number) => 20 + (w - 40) * q, Y = (q: number) => 34 + (h - 62) * deficit(q) * 1.45; swept = Math.max(swept, u); let d = ''; for (let i = 0; i <= 120 * swept; i++) d += `${i ? 'L' : 'M'}${X(i / 120).toFixed(1)} ${Y(i / 120).toFixed(1)}`;
-  trace.setAttribute('viewBox', `0 0 ${w} ${h}`); trace.innerHTML = `<text x="20" y="16">${T.tunnel.b.axis}</text><line x1="20" x2="${w - 20}" y1="34" y2="34" class="g"/><path d="${d}L${X(swept)} 34L20 34Z" class="fill"/><path d="${d}" class="curve"/><circle cx="${X(u)}" cy="${Y(u)}" r="6"/>${swept > 0.62 ? `<text x="${X(0.5)}" y="${h - 4}" text-anchor="middle">${T.tunnel.b.dip}</text>` : ''}`; };
+const trace = $<SVGSVGElement>('#trace'); let swept = 0, tidy = 0, tidyWant = 0;
+on.rake = () => { const u = val.rake / 100; swept = Math.max(swept, u); drawWake(trace, trace.clientWidth || 340, trace.clientHeight || 118, u, swept, tidy, 20); };
+chips('wing', i => { tidyWant = i; swept = 1; });
+const notes = new Notes($('#world'));
 // when does a difference count?
 const rule = $<SVGSVGElement>('#rule2'), gap = $<HTMLInputElement>('#gap'), scat = $<HTMLInputElement>('#scat'), verdict = $('#verdict');
 function drawRule() {
@@ -88,8 +87,8 @@ const scene: Record<string, (t: number) => State> = {
   places: () => D('hop', 0.5, { oy: -0.2, ox: -0.03, px: -222, py: 281, pz: 610, bX: bandNow, hover: hoverNow, press: hoverNow > 0.5 ? 0 : 900, band: 1 }),
   one: t => D('ghosts', 0.12 + 0.8 * smooth(0.7, 3.6, t), { oy: -0.24 }),
   inside: () => D('explode', 0.75, { oy: -0.17, ox: -0.05, px: -416, py: 389, pz: 854, explode: val.open3d / 100, spar: 96 * val.open3d / 100, floor: -7.4 - 32.6 * val.open3d / 100, tops: 1, wing: 1 }),
-  prediction: () => D('pred', 0.5, { oy: -0.035, px: 41, tx: 41, pz: 646, bX: PLACES[val.pick], band: 1 }),
-  wake: () => D('wake', 0.5, { oy: -0.1, rakeY: -92 + 1.84 * val.rake }),
+  prediction: () => D('pred', 0.5, { oy: wingAt(), bX: bandAt, band: 1 }),
+  wake: () => D('wake', 0.5, { oy: -0.06, rakeY: -70 + 1.4 * val.rake, tidy, band: tidy, bX: 36 }),
   tunnel: () => D('tun1', 0, { oy: -0.15 }),
   fitcheck: t => ({ ...D('tun1', 0), ...inTunnel, tunnel: 0.45 * (1 - smooth(0.5, 1.6, t)) }),
   results: () => D('results', 0.5, { oy: -0.08, band: 0 }),
@@ -98,7 +97,7 @@ const scene: Record<string, (t: number) => State> = {
   thanks: () => D('end', 0.5, { oy: -0.13 }),
 };
 /** Still pictures of these same screens, for phones without WebGL. Made by scripts/phone-stills.mjs. FLAT is where the band positions fall in them. */
-const FLAT = { x: [0.182, 0.359, 0.478, 0.596, 0.715], y: 0.43 }, variant: Record<string, () => number> = { band: () => +banded, fit: () => step, places: () => val.place, team: () => who };
+const FLAT = (x: number, y: number) => [0.0685 + 0.007439 * x, 0.434 - 0.004338 * y], variant: Record<string, () => number> = { band: () => +banded, fit: () => step, places: () => val.place, team: () => who, prediction: () => bars.pick, wake: () => tidyWant };
 const flatPic = (el: HTMLElement, id: string) => { if (!scene[id] || id === 'fitcheck') return; const n = `./img/phone/${id}${variant[id] ? '-' + variant[id]() : ''}.webp`; if (el.dataset.pic !== n && Math.abs(el.getBoundingClientRect().top) < H * 1.5) { el.dataset.pic = n; el.style.backgroundImage = `url(${n})`; } };
 /** The tunnel photo comes up through the 3D wing once you arrive, and gives way to it again as you leave. */
 const shot = document.querySelector<HTMLElement>('.photo-all .pic'), shotTag = shot?.parentElement?.querySelector('.tag'); let shown = -1;
@@ -117,10 +116,10 @@ const knob: Record<string, string> = { open: 'tilt', inside: 'open3d', microscop
 
 // ---------- frame ----------
 const cards = $$('.card').map(el => ({ el, bh: 0, id: el.dataset.card!, body: $('.body', el), full: el.classList.contains('full'), day: el.classList.contains('day') })), clock: Record<string, number> = {}; let H = 1, W = 1, world: World | undefined, last = 0, lastTop = -1, now = -1;
-const gov = new Governor(() => { world?.smoke.density(gov.density); world?.resize(W, H, gov.dpr); }), scrim = document.createElement('div'); scrim.id = 'scrim'; box.before(scrim);
+const lede = $('.big .lede'); const gov = new Governor(() => { world?.smoke.density(gov.density); world?.resize(W, H, gov.dpr); }), scrim = document.createElement('div'); scrim.id = 'scrim'; box.before(scrim);
 const rail = document.createElement('div'); rail.id = 'rail'; rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = cards.map(() => '<i></i>').join('') + '<em></em>'; document.body.append(rail);
 const measure = () => { W = box.clientWidth; H = box.clientHeight; for (const c of cards) c.bh = c.body.offsetHeight; world?.resize(W, H, gov.dpr); drawRule(); on.rake(0); dirty = true; };
-const settle = (id: string) => { if (id === 'fit') setStep(0); if (id === 'band') { setBand(false); onAmt = 0; } if (id === 'wake') swept = 0; if (knob[id]) used[knob[id]] = false; };
+const settle = (id: string) => { if (id === 'fit') setStep(0); if (id === 'band') { setBand(false); onAmt = 0; } if (id === 'wake') { swept = tidy = tidyWant = 0; press('wing', 0); } if (knob[id]) used[knob[id]] = false; };
 function frame(ms: number) {
   requestAnimationFrame(frame); const raw = (ms - last) / 1000, dt = Math.min(raw, 0.05); last = ms; if (document.visibilityState !== 'visible' || !H) return;
   const top = box.scrollTop, moved = Math.abs(top - lastTop) > 0.4, f = clamp(top / H, 0, cards.length - 1), a = Math.min(Math.floor(f + 0.001), cards.length - 1), b = Math.min(a + 1, cards.length - 1), s = f - a, near = Math.round(f), live = !paused; lastTop = top;
@@ -131,6 +130,7 @@ function frame(ms: number) {
   if (world && live && knob[id] && !used[knob[id]] && Math.abs(f - near) < 0.05) demo[id]?.(t);
   const want = banded ? 1 : 0; if (onAmt !== want) { onAmt = still ? want : clamp(onAmt + Math.sign(want - onAmt) * dt * 2.1); dirty = true; }
   if (!world && root.classList.contains('no-webgl')) for (const c of cards) flatPic(c.el, c.id);
+  { const to = PLACES[val.pick]; if (bandAt !== to) { bandAt = still || Math.abs(to - bandAt) < 0.2 ? to : bandAt + (to - bandAt) * Math.min(1, dt * 9); dirty = true; } if (tidy !== tidyWant) { tidy = still ? tidyWant : tidy + Math.sign(tidyWant - tidy) * Math.min(dt * 0.9, Math.abs(tidyWant - tidy)); on.rake(val.rake); dirty = true; } }
   if (hopT < 1) { hopT = still ? 1 : Math.min(1, hopT + dt * 2.6); dirty = true; } bandNow = hopFrom + (PLACES[val.place] - hopFrom) * smooth(0, 1, hopT); hoverNow = hopT < 1 ? 15 * Math.sin(Math.PI * hopT) : 0;
   if (whoT < 1) { whoT = still ? 1 : Math.min(1, whoT + dt * 1.5); dirty = true; }
   if (id === 'fit' && live) { stepT += dt; segs.forEach((g, k) => g.style.setProperty('--p', String(k === step ? clamp(stepT / STEP[step]) : 0))); if (stepT > STEP[step] && step < 3) setStep(step + 1); }
@@ -138,9 +138,14 @@ function frame(ms: number) {
   if (world && !hidden && (live || moved || dirty)) {
     const time = (c: string) => still ? 99 : clock[c] ?? 0, sa = scene[A.id]?.(time(A.id)), sb = scene[B.id]?.(time(B.id)), st = sa && sb ? mix(sa, sb, still ? Math.round(s) : smooth(0, 1, s)) : (sa ?? sb)!;
     if (st && W > H) { st.fov = 2 * Math.atan(Math.tan(st.fov * Math.PI / 360) * (1.75 - 0.75 * st.pf)) * 180 / Math.PI; st.ox -= 0.25; st.oy = (LOW[A.id] ?? 0.04) + ((LOW[B.id] ?? 0.04) - (LOW[A.id] ?? 0.04)) * s; }
-    if (st) { const bh = A.full ? B.bh : B.full ? A.bh : A.bh + (B.bh - A.bh) * s; scrim.style.transform = W > H ? '' : `translateY(${H - bh - 96}px)`; scrim.className = st.day > 0.5 ? 'day' : ''; world.apply(st, live ? dt : -1, st.ptr > 0.5 ? val.tilt : st.angle, st.pf > 0 ? tunnelPhoto() : undefined); world.render(); if (live && ms > 3000) gov.tick(raw); }
+    if (st) { const bh = A.full ? B.bh : B.full ? A.bh : A.bh + (B.bh - A.bh) * s; scrim.style.transform = W > H ? '' : `translateY(${H - bh - 96}px)`; scrim.className = st.day > 0.5 ? 'day' : ''; world.hole(id === 'open' ? lede.getBoundingClientRect() : id === 'wake' ? trace.getBoundingClientRect() : null); world.apply(st, live ? dt : -1, st.ptr > 0.5 ? val.tilt : st.angle, st.pf > 0 ? tunnelPhoto() : undefined); world.render(); if (live && ms > 3000) gov.tick(raw); }
   }
-  if (Math.abs(f - idx.prediction) < 1) { if (world && scene.prediction) { const nx = PLACES.map(m => world!.project(m + 2.75, 0, 640).x); if (Math.abs(f - idx.prediction) < 0.02) { xs = nx; wingY = world.project(36, 6, 640).y - cards[idx.prediction].el.getBoundingClientRect().top + 0; } } else if (!world) { const k = Math.max(W / 390, H / 664); xs = FLAT.x.map(x => W / 2 + (x - 0.5) * 390 * k); wingY = H / 2 + (FLAT.y - 0.5) * 664 * k; } if (drawDots(dt)) dirty = true; }
+  if (Math.abs(f - idx.prediction) < 1) {
+    const o = dots.getBoundingClientRect(), pt = (x: number, y: number) => { if (world) { const q = world.project(x, y, 640); return { x: q.x, y: q.y }; } const k = Math.max(W / 390, H / 664), q = FLAT(x, y); return { x: W / 2 + (q[0] - 0.5) * 390 * k, y: H / 2 + (q[1] - 0.5) * 664 * k }; };
+    if (Math.abs(f - idx.prediction) < 0.02 || !ground) { const top = o.top - cards[idx.prediction].el.getBoundingClientRect().top, at = (x: number, y: number) => { const q = pt(x, y); return { x: q.x, y: q.y - top }; }; ground = { spots: PLACES.map(m => at(m + 2.75, yt((m + 2.75) / 120) * 120 + 0.6)), front: at(0, 0), back: at(118, 0), under: at(38, -7.4).y }; xs = ground.spots.map(q => q.x); }
+    if (drawDots(dt)) dirty = true;
+  }
+  notes.place(world && !A.full && !B.full && (id === 'bubble' || id === 'band') && Math.abs(s - Math.round(s)) < 0.03 ? world : undefined, 1, id === 'bubble' ? smooth(0.2, 2.4, still ? 9 : t) : 1, id === 'band' ? smooth(0.12, 0.62, onAmt) : 0, W);
   if (id === 'results' && world) { const sl = $$('.slots2 i'); if (sl.length && Math.abs(s) < 0.02) sl.forEach((e, i) => { const q = world!.project(PLACES[i] + 2.75, 6, 640); e.style.left = q.x + 'px'; e.parentElement!.style.height = Math.max(60, q.y - 8) + 'px'; }); }
   if (shot) showPhoto(!world || still ? 1 : smooth(0.4, 2.2, clock.fitcheck ?? 0) * smooth(0.45, 0.04, Math.abs(f - idx.fitcheck)));
   if (id === 'team' && who === 2) drawCurve(still ? 1 : smooth(0, 1, whoT));
@@ -171,5 +176,5 @@ async function start() {
   root.classList.add('ready'); if (location.hash && idx[location.hash.slice(1)]) box.scrollTo({ top: idx[location.hash.slice(1)] * H, behavior: 'instant' });
 }
 new ResizeObserver(measure).observe(box); document.fonts?.ready.then(() => { dirty = true; });
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as any).aero = { cards: cards.map(c => c.id), go: (id: string, s = 0) => box.scrollTo({ top: (idx[id] + s) * H, behavior: 'instant' }), set, gov, world: () => world, clock, spots: () => ({ x: xs.map(x => x / W), y: wingY / H }) };
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as any).aero = { cards: cards.map(c => c.id), go: (id: string, s = 0) => box.scrollTo({ top: (idx[id] + s) * H, behavior: 'instant' }), set, gov, world: () => world, clock, spot: (x: number, y: number) => { const q = world!.project(x, y, 640); return [q.x / W, q.y / H]; } };
 requestAnimationFrame(frame); start();

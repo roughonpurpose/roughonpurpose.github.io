@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Smoke, uniforms as air, C, SPAN, HIST, yt } from './smoke';
 import { plastic, carbon, print, bandMaterial, bandDepth, bandUniforms } from './materials';
-import type { State } from './choreo';
+import type { State } from './choreo'; import { RAKE_X, speedAt } from '../ui/bars';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (x: number, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -15,6 +15,7 @@ export const cover = (p: { w: number; h: number }, x: number, y: number, w: numb
 /** The team's tunnel photo. Camera solved from the wing's own corners and joints in it: six matched points, about 1 px of error on a 2102 px picture. */
 export const TUNNEL: Photo = { fov: 50.3, w: 1400, h: 2102, cy: 0.3903 };
 
+type Box = { left: number; top: number; width: number; height: number };
 export class World {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(28, 1, 2, 9000);
   smoke!: Smoke; parts: Record<string, THREE.Mesh> = {}; band = bandUniforms(); bandReady = false;
@@ -22,7 +23,7 @@ export class World {
   private rig = new THREE.Group(); private wing = new THREE.Group(); private bandMesh = new THREE.Group();
   private matWing = plastic('#C9CCCD'); private matSpar = carbon(); private matGauge = new THREE.MeshStandardMaterial({ color: '#4A5A72', roughness: 0.62, transparent: true, emissive: '#3C4A5E', emissiveIntensity: 0.16 });
   private key: THREE.DirectionalLight; private rim: THREE.DirectionalLight; private fill = new THREE.DirectionalLight('#c9d8f2', 0.55); private hemi: THREE.HemisphereLight; private floor: THREE.Mesh; private bg: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
-  private ghosts!: THREE.InstancedMesh; private ghostA!: THREE.InstancedBufferAttribute; private tunnel!: THREE.Group; private rake!: THREE.Group; private kit?: THREE.Group; private lineMats: THREE.LineBasicMaterial[] = []; private rakeMat!: THREE.MeshStandardMaterial;
+  private ghosts!: THREE.InstancedMesh; private ghostA!: THREE.InstancedBufferAttribute; private tunnel!: THREE.Group; private rake!: THREE.Group; private kit?: THREE.Group; private lineMats: THREE.LineBasicMaterial[] = []; private rakeMat!: THREE.MeshStandardMaterial; private prof!: THREE.InstancedMesh; private profMat!: THREE.MeshBasicMaterial; private tipGeo = new THREE.BufferGeometry(); private tip!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private hist = new Float32Array(HIST).fill(4); private histClock = 0; private day = -1;
 
   constructor(canvas: HTMLCanvasElement, small: boolean) {
@@ -49,7 +50,7 @@ export class World {
   /** A small photo-studio surround, so the plastic has something to reflect. */
   private studio() {
     const s = new THREE.Scene(), box = (c: string, i: number, w: number, h: number, p: [number, number, number]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
-    s.background = new THREE.Color('#1a2130'); box('#ffffff', 9, 8, 2, [0, 6, -4]); box('#bcd2ff', 5, 2, 8, [-7, 2, 1]); box('#fff0dc', 4, 5, 2, [4, 5, 6]); box('#8a94a8', 1, 14, 14, [0, -7, 0]);
+    s.background = new THREE.Color('#10151f'); box('#ffffff', 13, 9, 1.6, [1, 6, -5]); box('#c6d8ff', 7, 1.4, 9, [-7, 2.4, 0]); box('#ffeedb', 5, 4, 1.6, [5, 4, 6]); box('#dfe8ff', 3, 3, 3, [-3, 7, 3]); box('#6f7a90', 0.8, 14, 14, [0, -7, 0]); box('#05070b', 0, 5, 5, [7, 1, 0]);
     const p = new THREE.PMREMGenerator(this.renderer), t = p.fromScene(s, 0.03).texture; p.dispose(); return t;
   }
 
@@ -57,7 +58,7 @@ export class World {
     let done = 0; const step = <T>(p: Promise<T>) => p.then(v => { progress(++done / 3); return v; });
     const buf = fetch(base + 'data/paths.bin').then(r => { if (!r.ok) throw new Error('paths'); return r.arrayBuffer(); });
     const [raw, gltf] = await Promise.all([step(buf), step(new GLTFLoader().loadAsync(base + 'models/aero_kit.glb'))]);
-    this.smoke = new Smoke(new Int16Array(raw), this.small); this.scene.add(this.smoke.outer, this.smoke.skin);
+    this.smoke = new Smoke(new Int16Array(raw), this.small); this.scene.add(...this.smoke.all);
     gltf.scene.traverse(o => {
       if (!(o as THREE.Mesh).isMesh) return; const m = o as THREE.Mesh, n = m.name; if (/^band/.test(n)) return;
       m.geometry = toCreasedNormals(m.geometry, 0.45); m.castShadow = m.receiveShadow = true; m.material = /^wing/.test(n) ? this.matWing : n === 'spar' ? this.matSpar : this.matGauge; this.parts[n] = m;
@@ -113,6 +114,9 @@ export class World {
     const tube = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.9, 0.9, 32, 8).rotateZ(Math.PI / 2), mat, 25), M = new THREE.Matrix4();
     for (let i = 0; i < 25; i++) tube.setMatrixAt(i, M.makeTranslation(8, (i - 12) * 7, 0)); tube.frustumCulled = false;
     R.add(bar, stem, tube); this.scene.add(T, R);
+    // What each tube reads: a streak as long as the air there is fast, and a line through their tips.
+    const pm = this.profMat = new THREE.MeshBasicMaterial({ color: '#DCE6F5', transparent: true, depthWrite: false }); this.prof = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1.5, 0.4), pm, 25); this.prof.frustumCulled = false; this.prof.renderOrder = 9;
+    this.tipGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(121 * 6), 3)); const ti: number[] = []; for (let i = 0; i < 120; i++) { const v = i * 2; ti.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); } this.tipGeo.setIndex(ti); this.tip = new THREE.Mesh(this.tipGeo, new THREE.MeshBasicMaterial({ color: '#DCE6F5', transparent: true, depthWrite: false, side: THREE.DoubleSide })); this.tip.frustumCulled = false; this.tip.renderOrder = 9; this.scene.add(this.prof, this.tip);
   }
 
   /** Ten bands and five gauges, laid out on the bench. */
@@ -136,22 +140,24 @@ export class World {
     const a = -this.angle * Math.PI / 180, p = 0.25 * C; this.rig.rotation.z = a; this.rig.position.set(p - p * Math.cos(a), -p * Math.sin(a), 0);
 
     // camera
-    const asp = this.w / this.h, c = this.cam; c.aspect = asp; c.up.set(s.ux, s.uy, s.uz).normalize(); c.position.set(s.px, s.py, s.pz);
+    const asp = this.w / this.h, c = this.cam; c.aspect = asp; c.up.set(s.ux, s.uy, s.uz).normalize(); c.position.set(lerp(s.px, s.bX + 2.75, s.track), s.py, s.pz);
     let tan = Math.tan(s.fov * Math.PI / 360) * (asp < 1.5 ? (1.5 / asp) ** s.fit : 1);
     let sx = 0, sy = 0; if (photo && s.pf > 0) { const r = photo.rect ?? cover(photo, 0, 0, this.w, this.h); tan = lerp(tan, Math.tan(photo.fov * Math.PI / 360) * this.h / r.h, s.pf); sx = s.pf * (r.x + r.w / 2 - this.w / 2); sy = s.pf * (r.y + r.h * (photo.cy ?? 0.5) - this.h / 2); }
-    c.fov = Math.atan(tan) * 360 / Math.PI; c.lookAt(s.tx, s.ty, s.tz); const k = 1 - s.pf;
-    c.setViewOffset(this.w, this.h, -s.ox * this.w * k - sx, -s.oy * this.h * k - sy, this.w, this.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fill.position.set(s.px, s.py, s.pz).multiplyScalar(2); this.fill.intensity = lerp(0.6, 0, s.day) + s.tunnel * 1.5; this.rig.updateMatrixWorld(true);
+    c.near = Math.max(2, Math.hypot(s.px - s.tx, s.py - s.ty, s.pz - s.tz) * 0.02); c.fov = Math.atan(tan) * 360 / Math.PI; c.lookAt(lerp(s.tx, s.bX + 2.75, s.track), s.ty, s.tz); const k = 1 - s.pf;
+    // track: the camera lines up with the band, so it runs straight away from you, while the near end of the wing stays put on the screen
+    if (s.track > 0) sx += s.track * (s.bX + 2.75 - s.tx) * this.h / (2 * tan * Math.hypot(s.py - s.ty, s.pz - SPAN / 2)) * k;
+    c.setViewOffset(this.w, this.h, -s.ox * this.w * k - sx, -s.oy * this.h * k - sy, this.w, this.h); c.updateProjectionMatrix(); c.updateMatrixWorld(); this.fill.position.set(s.px, s.py, s.pz).multiplyScalar(2); this.fill.intensity = lerp(0.6, 0, s.day) + s.tunnel * 3.6; this.rig.updateMatrixWorld(true);
 
     // light
     if (s.day !== this.day) {
-      const d = this.day = s.day; this.bg.material.uniforms.day.value = d; this.key.intensity = lerp(0.95, 1.75, d); this.key.color.set('#cfe0ff').lerp(new THREE.Color('#fff4e2'), d);
-      this.key.position.set(lerp(-260, -330, d), lerp(420, 620, d), lerp(-240, 260, d)); this.rim.intensity = lerp(1.5, 0.2, d); this.rim.position.set(420, 90, -300); this.hemi.intensity = lerp(0.05, 0.42, d); this.scene.environmentIntensity = lerp(0.20, 0.34, d);
+      const d = this.day = s.day; this.bg.material.uniforms.day.value = d; this.key.intensity = lerp(1.35, 1.75, d); this.key.color.set('#cfe0ff').lerp(new THREE.Color('#fff4e2'), d);
+      this.key.position.set(lerp(-260, -330, d), lerp(420, 620, d), lerp(-240, 260, d)); this.rim.intensity = lerp(1.7, 0.2, d); this.rim.position.set(420, 90, -300); this.hemi.intensity = lerp(0.05, 0.42, d); this.scene.environmentIntensity = lerp(0.26, 0.36, d); print.uHaze.value = 1 - d;
       this.key.castShadow = d > 0.5; this.floor.visible = d > 0.5; this.renderer.shadowMap.enabled = true;
     }
     this.floor.position.y = s.floor; (this.bg.material.uniforms.glow.value as number) = s.glow;
 
     // wing
-    print.uDim.value = s.dim; print.uRough.value = s.rough; print.uSplit.value = s.split; const fade = (m: THREE.Material, o: number) => { m.opacity = o; const t = o < 0.999; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } };
+    print.uDim.value = s.dim; print.uOpen.value = clamp(s.explode * 4 + (1 - s.tops)); print.uShade.value.set(s.bX + s.slide, s.band * clamp(1 - s.hover / 5) * clamp(1 - s.lift / 5) * (s.peel > 0.02 || s.roll < 600 ? 0 : 1)); print.uRough.value = s.rough; print.uSplit.value = s.split; const fade = (m: THREE.Material, o: number) => { m.opacity = o; const t = o < 0.999; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } };
     fade(this.matWing, s.wing); fade(this.matSpar, s.wing);
     for (const n in this.parts) {
       const m = this.parts[n];
@@ -162,16 +168,22 @@ export class World {
     // band
     const b = this.band; this.bandMesh.visible = this.bandReady && s.band > 0.01; b.bX.value = s.bX; b.bRoll.value = s.roll; b.bHover.value = s.hover; b.bSlide.value = s.slide; b.bPress.value = s.press; b.bPeel.value = s.peel; b.bLift.value = s.lift; b.bAlpha.value = s.band; b.bFlat.value = s.flat;
     // air
-    air.uOuter.value = s.smoke; air.uSkin.value = s.skin; air.uBubble.value = s.bubble; air.uCling.value = s.cling; air.uBandX.value = (s.bX + 1) / C; air.uFocus.value = s.focus; air.uFocusZ.value = s.focusZ; air.uThin.value = s.thin; air.uExag.value = s.exag;
-    this.smoke.outer.visible = s.smoke > 0.01; this.smoke.skin.visible = s.skin > 0.01;
+    air.uFree.value = s.smoke; air.uZoom.value = print.uZoom.value = tan / 0.2493; air.uWake.value = s.wake; air.uTidy.value = s.tidy; air.uSkin.value = s.skin; air.uBubble.value = s.bubble; air.uCling.value = s.cling; air.uBandX.value = (s.bX + 1) / C; air.uFocus.value = s.focus; air.uFocusZ.value = s.focusZ; air.uExag.value = s.exag;
+    this.smoke.free.visible = s.smoke > 0.01; this.smoke.skin.visible = this.smoke.edge.visible = s.skin > 0.01; this.smoke.wake.visible = s.wake > 0.01;
     // props
     this.ghosts.visible = s.ghostOn > 0.01; if (this.ghosts.visible) { for (let i = 0; i < 6; i++) this.ghostA.setX(i, clamp(s.ghosts - i) * s.ghostOn); this.ghostA.needsUpdate = true; }
     this.tunnel.visible = s.tunnel > 0.01; for (const m of this.lineMats) m.opacity = m.userData.o * s.tunnel;
-    this.rake.visible = s.rake > 0.01; this.rake.position.set(178 + (1 - s.rake) * 260, s.rakeY, 40); fade(this.rakeMat, clamp(s.rake * 1.4));
+    this.rake.visible = s.rake > 0.01; this.rake.position.set(RAKE_X + (1 - s.rake) * 260, s.rakeY, 100); fade(this.rakeMat, clamp(s.rake * 1.4)); this.prof.visible = this.tip.visible = s.rake > 0.6;
+    if (this.prof.visible) { // the readings shiver a little inside the wake, as a live gauge does
+      const M = new THREE.Matrix4(), x0 = RAKE_X + 56, read = (y: number) => { const v = speedAt(y, s.tidy), q = (1 - v) * 1.6; return 104 * (v + q * 0.065 * (Math.sin(this.time * 5.1 + y * 0.31) + 0.6 * Math.sin(this.time * 8.3 - y * 0.53))); }, a = clamp((s.rake - 0.6) * 2.5);
+      for (let i = 0; i < 25; i++) { const y = s.rakeY + (i - 12) * 7, L = read(y); M.makeScale(L, 1, 1).setPosition(x0 + L / 2, y, 100); this.prof.setMatrixAt(i, M); } this.prof.instanceMatrix.needsUpdate = true; this.profMat.opacity = 0.62 * a; this.tip.material.opacity = a;
+      const P = this.tipGeo.attributes.position as THREE.BufferAttribute; for (let i = 0; i <= 120; i++) { const y = s.rakeY - 84 + 168 * i / 120, L = x0 + read(y); P.setXYZ(i * 2, L - 0.9, y, 100.5); P.setXYZ(i * 2 + 1, L + 1.1, y, 100.5); } P.needsUpdate = true;
+    }
     if (s.kit > 0.01) this.makeKit(); if (this.kit) { this.kit.visible = s.kit > 0.01; this.kit.children.forEach((m, i) => { if (m.userData.u) { const u = m.userData.u as ReturnType<typeof bandUniforms>, t = clamp(s.kit * 1.9 - i * 0.09); u.bRoll.value = 620 * ease(t); u.bAlpha.value = clamp(s.kit * 8); } }); }
   }
-  /** Keep the smoke off a rectangle of the screen, in CSS pixels. */
-  hole(r: { left: number; top: number; width: number; height: number } | null) { r ? air.uHole.value.set((r.left + r.width / 2) / this.w, 1 - (r.top + r.height / 2) / this.h, r.width / 2 / this.w, r.height / 2 / this.h) : air.uHole.value.set(0, 0, 0, 0); }
+  /** Keep the air off up to two rectangles of the screen, in CSS pixels. */
+  hole(r: Box | null, r2: Box | null = null) { this.part(air.uHole.value, r); this.part(air.uHole2.value, r2); }
+  private part(v: THREE.Vector4, r: Box | null) { r ? v.set((r.left + r.width / 2) / this.w, 1 - (r.top + r.height / 2) / this.h, r.width / 2 / this.w, r.height / 2 / this.h) : v.set(0, 0, 0, 0); }
   /** Compile a later scene's shaders early, so arriving there does not stutter. Leaves the air exactly as it was. */
   async warm(s: State, draw = false) { let a = this.angle, h = this.hist.slice(); this.apply(s, -1, s.angle); const p = this.renderer.compileAsync(this.scene, this.cam); this.angle = a; this.hist.set(h); await p;
     if (draw) { a = this.angle; h = this.hist.slice(); this.apply(s, -1, s.angle); this.render(); this.angle = a; this.hist.set(h); } } // drawn once and painted over before the screen updates, so its shapes are already on the graphics chip

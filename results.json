@@ -8,7 +8,7 @@
     "30":   { "re_50000": null, "re_100000": null },
     "40":   { "re_50000": null, "re_100000": null },
     "50":   { "re_50000": null, "re_100000": null },
-    "W2":   { "re_50000": null, "re_100000": null }
+    "rough": { "re_50000": null, "re_100000": null }
   },
   "counts": null,
   "in_one_sentence": ""

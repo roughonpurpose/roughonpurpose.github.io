@@ -2,7 +2,7 @@
 // Rows inherit everything from the row above, so each lists only what changes. "m" holds changes for tall, narrow screens.
 export const START = {
   px: -250, py: 175, pz: 610, tx: 85, ty: -5, tz: 60, ux: 0, uy: 1, uz: 0, fov: 28, fit: 0.55, ox: 0, oy: 0, pf: 0,
-  day: 0, glow: 1, angle: 4, ptr: 0, smoke: 1, skin: 0, bubble: 0, cling: 0, focus: 0, focusZ: 316, thin: 1,
+  day: 0, glow: 1, angle: 4, ptr: 0, smoke: 1, skin: 0, bubble: 0, cling: 0, focus: 0, focusZ: 316, wake: 0, tidy: 0, track: 0,
   wing: 1, rough: 0, split: 9999, explode: 0, topX: 0, tops: 1, spar: 0, floor: -7.4,
   band: 0, bX: 36, roll: 620, hover: 0, slide: 0, press: 900, peel: 0, lift: 0, gauge: 30, gIn: 0, gZ: 0,
   ghostOn: 0, ghosts: 6, tunnel: 0, rake: 0, rakeY: 0, kit: 0, photo: 0, flat: 0, exag: 1.45, dim: 0.62,
@@ -10,7 +10,7 @@ export const START = {
 export type State = typeof START; type Part = Partial<State>;
 export interface Key { b: string; q?: number; s: Part; m?: Part }
 
-const night = { day: 0, dim: 0.62, floor: -7.4 }, day = { day: 1, dim: 0.80, smoke: 0, skin: 0, bubble: 0, cling: 0, focus: 0, angle: 0, thin: 1 };
+const night = { day: 0, dim: 0.62, floor: -7.4 }, day = { day: 1, dim: 0.80, smoke: 0, skin: 0, bubble: 0, cling: 0, focus: 0, angle: 0 };
 /** The band hopping through its five places during one long beat. */
 /** How much strip has come off the roll, in millimetres, as p goes from 0 to 1: slow while the roll is in view, quicker once it has left. */
 export const rollOut = (p: number) => { p = Math.min(Math.max(p, 0), 1); return 130 + 490 * (0.25 * p * p / (p + 0.08) + 0.7685 * p ** 4); };
@@ -25,12 +25,12 @@ export const KEYS: Key[] = [
   { b: 'hero', s: { px: -190, py: 104, pz: 545, tx: 62, ty: 6, tz: 130, fov: 30, ptr: 1, ox: 0.03, oy: 0.175 }, m: { px: -235, py: 190, pz: 640, tx: 60, ty: 0, tz: 100, ox: 0, oy: 0.23 } },
   // the bubble
   { b: 'bub1', s: { px: 6, py: 44, pz: 520, tx: 62, ty: 6, tz: 310, fov: 28, ptr: 0, ox: 0.07, oy: 0.25, smoke: 0.5, focus: 0.62 }, m: { px: 20, py: 60, pz: 600, ox: 0, oy: 0.16 } },
-  { b: 'bub2', q: 0, s: { px: 66, py: 21, pz: 424, tx: 66, ty: 13, tz: 318, fov: 25, ox: -0.04, oy: 0.13, smoke: 0.6, skin: 1, bubble: 0.0, focus: 1, thin: 0.6 }, m: { px: 66, pz: 440, ox: 0, oy: 0.14 } },
+  { b: 'bub2', q: 0, s: { px: 66, py: 21, pz: 424, tx: 66, ty: 13, tz: 318, fov: 25, ox: -0.04, oy: 0.13, smoke: 0.6, skin: 1, bubble: 0.0, focus: 1 }, m: { px: 66, pz: 440, ox: 0, oy: 0.14 } },
   { b: 'bub2', q: 1, s: { bubble: 1, pz: 412 } },
   { b: 'bub3', q: 0, s: { px: 71, py: 19, pz: 398, tx: 71, ty: 12, ox: 0.05 }, m: { ox: 0 } },
   { b: 'bub3', q: 1, s: { px: 74, pz: 392, tx: 74 } },
   // the band goes on
-  { b: 'band0', q: 0, s: { px: -92, py: 84, pz: -40, tx: 40, ty: 14, tz: -216, fov: 30, ox: 0.25, oy: 0.06, smoke: 0, skin: 0, focus: 0, thin: 1, angle: 0, band: 1, roll: 96, hover: 12, slide: 18, press: 0 }, m: { ox: -0.26, oy: -0.17 } },
+  { b: 'band0', q: 0, s: { px: -92, py: 84, pz: -40, tx: 40, ty: 14, tz: -216, fov: 30, ox: 0.25, oy: 0.06, smoke: 0, skin: 0, focus: 0, angle: 0, band: 1, roll: 96, hover: 12, slide: 18, press: 0 }, m: { ox: -0.26, oy: -0.17 } },
   { b: 'band0', q: 1, s: { px: -84, py: 72, pz: -56, roll: 130 } },
   { b: 'fit1', q: 0, s: { px: -118, py: 92, pz: 46, tx: 34, ty: 6, tz: -104, fov: 26, ox: 0.10, oy: 0.03, gIn: 0.0 }, m: { ox: 0, oy: 0.10 } },
   { b: 'fit1', q: 1, s: { gIn: 1, px: -112, py: 82, pz: 40 } },
@@ -41,12 +41,12 @@ export const KEYS: Key[] = [
   { b: 'fit3', q: 1, s: { press: 700, px: -70, py: 84, pz: 52 } },
   { b: 'fit4', q: 0, s: { hover: 0 } },
   { b: 'fit4', q: 1, s: { gIn: 0, px: -96, py: 74, pz: 70, tz: -90 } },
-  { b: 'cling', q: 0, s: { px: 62, py: 22, pz: 426, tx: 64, ty: 13, tz: 318, fov: 25, ox: 0.04, oy: 0.14, angle: 4, smoke: 0.6, skin: 1, bubble: 1, cling: 0, focus: 1, thin: 0.6 }, m: { pz: 440, ox: 0, oy: 0.15 } },
+  { b: 'cling', q: 0, s: { px: 62, py: 22, pz: 426, tx: 64, ty: 13, tz: 318, fov: 25, ox: 0.04, oy: 0.14, angle: 4, smoke: 0.6, skin: 1, bubble: 1, cling: 0, focus: 1 }, m: { pz: 440, ox: 0, oy: 0.15 } },
   { b: 'cling', q: 0.75, s: { cling: 1 } },
   { b: 'cling', q: 1, s: {} },
   { b: 'peel', s: { px: 92, py: 42, pz: 452, tx: 64, ty: 12, tz: 300, fov: 28, ox: 0.10, oy: 0.17 }, m: { px: 34, py: 50, pz: 470, ox: 0 } },
   // five places
-  { b: 'hop', q: 0, s: { px: -186, py: 196, pz: 470, tx: 66, ty: 0, tz: 60, fov: 31, ox: 0.18, oy: 0.09, smoke: 0.62, skin: 0, bubble: 0, cling: 0, focus: 0, thin: 1, bX: 6, press: 0 }, m: { ox: 0, oy: 0.10, px: -200, py: 260, pz: 560 } },
+  { b: 'hop', q: 0, s: { px: -186, py: 196, pz: 470, tx: 66, ty: 0, tz: 60, fov: 31, ox: 0.24, oy: 0.09, smoke: 0.62, skin: 0, bubble: 0, cling: 0, focus: 0, bX: 6, press: 0 }, m: { ox: 0, oy: 0.10, px: -200, py: 260, pz: 560 } },
   ...hops,
   { b: 'hop', q: 1, s: { hover: 0 } },
   { b: 'ghosts', q: 0, s: { px: -430, py: 300, pz: 720, tx: 120, ty: 96, tz: 0, fov: 31, ox: 0.13, oy: 0.05, smoke: 0.16, ghostOn: 1, ghosts: 6, bX: 36 }, m: { ox: 0, oy: 0.05, px: -470, py: 330, pz: 740 } },
@@ -64,31 +64,31 @@ export const KEYS: Key[] = [
   { b: 'match', q: 0.38, s: {} },
   { b: 'match', q: 0.66, s: { photo: 1 } },
   { b: 'match', q: 1, s: {} },
-  { b: 'mic', q: 0, s: { photo: 0, pf: 0, tops: 1, dim: 0.8, px: 60, py: 236, pz: 96, tx: 60, ty: 0, tz: 0, ux: 0, uy: 0.55, uz: -0.83, fov: 26, fit: 0.9, ox: 0.17, oy: 0.06 }, m: { ox: 0, oy: 0.10 } },
+  { b: 'mic', q: 0, s: { photo: 0, pf: 0, tops: 1, dim: 0.8, px: 60, py: 236, pz: 96, tx: 60, ty: 0, tz: 0, ux: 0, uy: 0.55, uz: -0.83, fov: 26, fit: 0.9, ox: 0.195, oy: 0.06 }, m: { ox: 0, oy: 0.10 } },
   { b: 'mic', q: 0.70, s: { band: 0, bX: 60, lift: 14 } },
   { b: 'mic', q: 0.78, s: { band: 1, lift: 0 } },
   { b: 'mic', q: 1, s: {} },
   // night again: the prediction
   { b: 'dusk', q: 0, s: {} },
-  { b: 'dusk', q: 1, s: { ...night, px: 60, py: 5, pz: 850, tx: 60, ty: 0, tz: 320, ux: 0, uy: 1, uz: 0, fov: 12.4, fit: 0.95, ox: 0.0, oy: 0.20, angle: 0, smoke: 0.6, focus: 0.75, thin: 0.8, bX: 36, lift: 0, glow: 0.8 }, m: { oy: 0.085, pz: 868 } },
+  { b: 'dusk', q: 1, s: { ...night, dim: 0.7, px: 58, py: 84, pz: 640, tx: 58, ty: 0, tz: 320, ux: 0, uy: 1, uz: 0, fov: 28, fit: 0.95, ox: 0.155, oy: 0.20, track: 1, angle: 0, smoke: 0.28, focus: 0, bX: 36, lift: 0, glow: 0.8 }, m: { ox: 0, oy: 0.2, fov: 16.5, py: 50 } },
   { b: 'pred', s: {} },
   { b: 'predmore', q: 0, s: {} },
   // the tunnel: the wing stands on its tip
-  { b: 'predmore', q: 1, s: { px: 60, py: -60, pz: 1000, fit: 0.5, oy: 0.1, focus: 0, band: 0, smoke: 0.2 } },
+  { b: 'predmore', q: 1, s: { px: 60, py: -60, pz: 1000, fit: 0.5, ox: 0, oy: 0.1, track: 0, band: 0, smoke: 0.2 } },
   // then the camera settles exactly where the team's photo was taken from (see TUNNEL in world.ts), and the photo comes up through the drawing
-  { b: 'tun1', q: 0, s: { px: -900, py: -900, pz: 560, tx: 90, ty: 0, tz: 20, ux: 0, uy: 0, uz: 1, fov: 36, ox: 0.16, oy: 0, tunnel: 1, smoke: 0.9, thin: 1, focus: 0, angle: 0 }, m: { ox: 0, oy: -0.14, px: -1000, py: -1050 } },
+  { b: 'tun1', q: 0, s: { px: -900, py: -900, pz: 560, tx: 90, ty: 0, tz: 20, ux: 0, uy: 0, uz: 1, fov: 36, ox: 0.16, oy: 0, tunnel: 1, smoke: 0.9, focus: 0, angle: 0 }, m: { ox: 0, oy: -0.14, px: -1000, py: -1050 } },
   { b: 'tun1', q: 0.14, s: {} },
   { b: 'tun1', q: 0.48, s: { ...inTunnel, tunnel: 0.45, smoke: 0 } },
   { b: 'tun1', q: 0.68, s: { photo: 1, tunnel: 0 } },
   { b: 'tun1', q: 0.84, s: {} },
   { b: 'tun1', q: 0.98, s: { photo: 0, tunnel: 0.45 } },
   { b: 'tun1', q: 1, s: {} },
-  { b: 'wake', q: 0, s: { pf: 0, spar: 0, px: 470, py: -300, pz: 190, tx: 130, ty: 0, tz: 34, fov: 33, ox: 0.05, oy: -0.04, rake: 1, rakeY: -92, smoke: 0.75, tunnel: 0.7 }, m: { ox: 0, oy: -0.13, px: 640, py: -520 } },
+  { b: 'wake', q: 0, s: { pf: 0, spar: 0, px: 330, py: -300, pz: 760, tx: 236, ty: 0, tz: 100, ux: 0, uy: 1, uz: 0.35, fov: 45, ox: 0.165, oy: -0.12, rake: 1, rakeY: -70, smoke: 0.8, wake: 1, focus: 0.8, focusZ: 112, tunnel: 0.5 }, m: { ox: 0.02, oy: 0.08, fov: 50 } },
   { b: 'wake', q: 0.12, s: {} },
-  { b: 'wake', q: 0.9, s: { rakeY: 92, px: 500, py: -240 } },
+  { b: 'wake', q: 0.9, s: { rakeY: 70, px: 350, py: -270 } },
   { b: 'wake', q: 1, s: {} },
   { b: 'trust', q: 0, s: {} },
-  { b: 'trust', q: 1, s: { px: 60, py: 5, pz: 850, tx: 60, ty: 0, tz: 320, ux: 0, uy: 1, uz: 0, fov: 12.4, fit: 0.95, ox: 0, oy: 0.27, tunnel: 0, rake: 0, smoke: 0.40, focus: 0.75, thin: 0.8 }, m: { oy: 0.25, pz: 868 } },
+  { b: 'trust', q: 1, s: { px: 60, py: 5, pz: 850, tx: 60, ty: 0, tz: 320, ux: 0, uy: 1, uz: 0, fov: 12.4, fit: 0.95, ox: 0, oy: 0.27, tunnel: 0, rake: 0, wake: 0, smoke: 0.55, focus: 0.4, focusZ: 316 }, m: { oy: 0.25, pz: 868 } },
   { b: 'results', s: {} },
   // daylight: the team
   { b: 'dawn', q: 0, s: {} },

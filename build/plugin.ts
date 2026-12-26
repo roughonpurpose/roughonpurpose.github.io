@@ -3,21 +3,21 @@ import type { Plugin } from 'vite';
 import { content } from '../content'; import { launch } from '../launch'; import results from '../results.json'; import { render, type Held } from './render';
 
 const HELD = path.resolve(import.meta.dirname, '../held'), json = (f: string) => { try { return JSON.parse(fs.readFileSync(path.join(HELD, f), 'utf8')); } catch { return null; } };
-const PHOTO: Record<string, () => boolean> = { 'tunnel.webp': () => launch.labPhotos, 'rake.webp': () => launch.labPhotos };
+const PHOTO: Record<string, () => boolean> = { 'tunnel.webp': () => launch.labPhotos, 'rake.webp': () => launch.labPhotos, 'team.webp': () => launch.groupPhoto };
 const allowed = (f: string) => (PHOTO[f] ?? (() => launch.teamPhotos))();
 
 /** Git must never see an item before its switch is on, because the repository is public too. */
 function guard() {
   const lines = ['node_modules/', 'dist/', 'dist-review/', '.DS_Store', '', '# Written by the build from launch.ts. Do not edit below this line.'];
   if (!launch.quotes) lines.push('held/quotes.json'); if (!launch.tunnelName) lines.push('held/names.json');
-  for (const f of new Set(['tunnel.webp', 'rake.webp', 'daksh.webp', 'shaan.webp', 'shaurya.webp'])) if (!allowed(f)) lines.push('held/photos/' + f);
+  for (const f of new Set(['tunnel.webp', 'rake.webp', 'team.webp', 'daksh.webp', 'shaan.webp', 'shaurya.webp'])) if (!allowed(f)) lines.push('held/photos/' + f);
   const file = path.resolve(HELD, '../.gitignore'), next = lines.join('\n') + '\n'; if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== next) fs.writeFileSync(file, next);
 }
 
 export function site(review: boolean): Plugin {
   const photos = fs.existsSync(path.join(HELD, 'photos')) ? fs.readdirSync(path.join(HELD, 'photos')).filter(f => f.endsWith('.webp')) : [];
   const held: Held = { quotes: json('quotes.json') ?? [], tunnel: json('names.json')?.tunnel ?? '', photos }; guard();
-  const missing = [launch.quotes && !held.quotes.length && 'held/quotes.json', launch.tunnelName && !held.tunnel && 'held/names.json', launch.labPhotos && !photos.includes('tunnel.webp') && 'held/photos/tunnel.webp', launch.labPhotos && !photos.includes('rake.webp') && 'held/photos/rake.webp'].filter(Boolean);
+  const missing = [launch.quotes && !held.quotes.length && 'held/quotes.json', launch.tunnelName && !held.tunnel && 'held/names.json', launch.labPhotos && !photos.includes('tunnel.webp') && 'held/photos/tunnel.webp', launch.labPhotos && !photos.includes('rake.webp') && 'held/photos/rake.webp', launch.groupPhoto && !photos.includes('team.webp') && 'held/photos/team.webp'].filter(Boolean);
   if (missing.length) throw new Error(`A launch switch is on but its file is missing: ${missing.join(', ')}`);
   return {
     name: 'aero-site',
