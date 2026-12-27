@@ -79,8 +79,8 @@ function drawCurve(q: number) {
 const LOW: Record<string, number> = { open: 0.24, prediction: 0.32, results: 0.2, wake: 0.12 }; /* how far down the 3D sits when the phone is sideways */ let hoverNow = 0; const strip = D('band0', 0.5), fits = ['fit1', 'fit2', 'fit3', 'fit4'];
 const scene: Record<string, (t: number) => State> = {
   open: () => D('hero', 0, { oy: 0.075, pz: 600, ptr: 1, angle: val.tilt }),
-  bubble: t => D('cling', 0, { ...side, pz: 620 - 184 * smooth(0, 3, t), band: 0, bubble: smooth(0.2, 2.4, t), angle: 4 }),
-  band: () => { const p = 1 - onAmt; return D('cling', 0, { ...side, pz: 424, bubble: 1, band: 1 - smooth(0.96, 1, p), peel: p, lift: 60 * smooth(0.92, 1, p), cling: 1 - smooth(0.12, 0.62, p), bX: 36, roll: 620, press: 900, hover: 0, slide: 0, angle: 4 }); },
+  bubble: t => D('cling', 0, { ...side, py: 3, pz: 620 - 184 * smooth(0, 3, t), band: 0, bubble: smooth(0.2, 2.4, t), angle: 4 }),
+  band: () => { const p = 1 - onAmt; return D('cling', 0, { ...side, py: 3 + 5 * onAmt, pz: 424, bubble: 1, band: 1 - smooth(0.96, 1, p), peel: p, lift: 60 * smooth(0.92, 1, p), cling: 1 - smooth(0.12, 0.62, p), bX: 36, roll: 620, press: 900, hover: 0, slide: 0, angle: 4 }); },
   strip: t => ({ ...strip, oy: -0.08, ox: -0.22, roll: 100 + 46 * smooth(0, 5, t), px: strip.px + 10 * Math.sin(t * 0.35) }),
   fit: () => { const up = { oy: -0.05 }; if (still) return D(fits[step], 1, up); if (step !== 1) return D(fits[step], smooth(0, 1.7, stepT), up);
     return { ...mix(mix(D('fit2', 0, up), D('fit2', 0.62, up), smooth(0, 5.4, stepT)), D('fit2', 1, up), smooth(5.3, 6.6, stepT)), roll: rollOut(stepT / 5.4) }; }, // the strip rolls out slowly, then slides up to the gauge
@@ -90,7 +90,7 @@ const scene: Record<string, (t: number) => State> = {
   prediction: () => D('pred', 0.5, { oy: wingAt(), bX: bandAt, band: 1 }),
   wake: () => D('wake', 0.5, { oy: -0.06, rakeY: -70 + 1.4 * val.rake, tidy, band: tidy, bX: 36 }),
   tunnel: () => D('tun1', 0, { oy: -0.15 }),
-  fitcheck: t => ({ ...D('tun1', 0), ...inTunnel, tunnel: 0.45 * (1 - smooth(0.5, 1.6, t)) }),
+  fitcheck: t => ({ ...D('tun1', 0), ...inTunnel, tunnel: 0.45 * (1 - smooth(0.5, 1.6, t)), lab: 1 - smooth(1.5, 2.3, t) }),
   results: () => D('results', 0.5, { oy: -0.08, band: 0 }),
   team: () => { const g = [D('team1', 0.5, { oy: -0.17 }), D('team2', 0.6, { oy: -0.16 }), D('team3', 0.5, { oy: -0.02, wing: 0 })]; return whoT >= 1 ? g[who] : mix(g[whoFrom], g[who], smooth(0, 1, whoT)); },
   kit: t => D('kit', 0.7 * smooth(0, 2.2, t + 0.25), { oy: -0.25, px: -560, py: 1040, pz: 6, tx: 44, tz: 6 }),
@@ -102,7 +102,7 @@ const flatPic = (el: HTMLElement, id: string) => { if (!scene[id] || id === 'fit
 /** The tunnel photo comes up through the 3D wing once you arrive, and gives way to it again as you leave. */
 const shot = document.querySelector<HTMLElement>('.photo-all .pic'), shotTag = shot?.parentElement?.querySelector('.tag'); let shown = -1;
 const tunnelPhoto = (): Photo | undefined => { if (!shot) return; const [ax, ay] = getComputedStyle(shot.firstElementChild!).objectPosition.split(' ').map(v => parseFloat(v) / 100); return { ...TUNNEL, rect: cover(TUNNEL, shot.offsetLeft, shot.offsetTop, shot.offsetWidth, shot.offsetHeight, ax, ay) }; };
-const showPhoto = (v: number) => { if (!shot || Math.abs(v - shown) < 0.004) return; shown = v; shot.style.opacity = String(v); shotTag!.textContent = v < 0.5 ? T.ui.cad : T.ui.photo; };
+const showPhoto = (v: number) => { if (!shot || Math.abs(v - shown) < 0.004) return; shown = v; shot.style.opacity = String(v); shotTag!.textContent = v < 0.5 ? T.ui.sketch : T.ui.photo; };
 /** Little shows that play by themselves until you take over. */
 const demo: Record<string, (t: number) => void> = {
   open: t => set('tilt', 4 + 2.6 * Math.sin(t * 0.9)), inside: t => set('open3d', 100 * smooth(0.5, 2.6, t)), rake: () => { }, microscope: t => { if (t < 4.2) set('cut', 50 + 32 * Math.sin(t * 1.5)); },
@@ -116,7 +116,7 @@ const knob: Record<string, string> = { open: 'tilt', inside: 'open3d', microscop
 
 // ---------- frame ----------
 const cards = $$('.card').map(el => ({ el, bh: 0, id: el.dataset.card!, body: $('.body', el), full: el.classList.contains('full'), day: el.classList.contains('day') })), clock: Record<string, number> = {}; let H = 1, W = 1, world: World | undefined, last = 0, lastTop = -1, now = -1;
-const lede = $('.big .lede'); const gov = new Governor(() => { world?.smoke.density(gov.density); world?.resize(W, H, gov.dpr); }), scrim = document.createElement('div'); scrim.id = 'scrim'; box.before(scrim);
+const gov = new Governor(() => { world?.smoke.density(gov.density); world?.resize(W, H, gov.dpr); }), scrim = document.createElement('div'); scrim.id = 'scrim'; box.before(scrim);
 const rail = document.createElement('div'); rail.id = 'rail'; rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = cards.map(() => '<i></i>').join('') + '<em></em>'; document.body.append(rail);
 const measure = () => { W = box.clientWidth; H = box.clientHeight; for (const c of cards) c.bh = c.body.offsetHeight; world?.resize(W, H, gov.dpr); drawRule(); on.rake(0); dirty = true; };
 const settle = (id: string) => { if (id === 'fit') setStep(0); if (id === 'band') { setBand(false); onAmt = 0; } if (id === 'wake') { swept = tidy = tidyWant = 0; press('wing', 0); } if (knob[id]) used[knob[id]] = false; };
@@ -138,7 +138,7 @@ function frame(ms: number) {
   if (world && !hidden && (live || moved || dirty)) {
     const time = (c: string) => still ? 99 : clock[c] ?? 0, sa = scene[A.id]?.(time(A.id)), sb = scene[B.id]?.(time(B.id)), st = sa && sb ? mix(sa, sb, still ? Math.round(s) : smooth(0, 1, s)) : (sa ?? sb)!;
     if (st && W > H) { st.fov = 2 * Math.atan(Math.tan(st.fov * Math.PI / 360) * (1.75 - 0.75 * st.pf)) * 180 / Math.PI; st.ox -= 0.25; st.oy = (LOW[A.id] ?? 0.04) + ((LOW[B.id] ?? 0.04) - (LOW[A.id] ?? 0.04)) * s; }
-    if (st) { const bh = A.full ? B.bh : B.full ? A.bh : A.bh + (B.bh - A.bh) * s; scrim.style.transform = W > H ? '' : `translateY(${H - bh - 96}px)`; scrim.className = st.day > 0.5 ? 'day' : ''; world.hole(id === 'open' ? lede.getBoundingClientRect() : id === 'wake' ? trace.getBoundingClientRect() : null); world.apply(st, live ? dt : -1, st.ptr > 0.5 ? val.tilt : st.angle, st.pf > 0 ? tunnelPhoto() : undefined); world.render(); if (live && ms > 3000) gov.tick(raw); }
+    if (st) { const bh = A.full ? B.bh : B.full ? A.bh : A.bh + (B.bh - A.bh) * s; scrim.style.transform = W > H ? '' : `translateY(${H - bh - 96}px)`; scrim.className = st.day > 0.5 ? 'day' : ''; world.apply(st, live ? dt : -1, st.ptr > 0.5 ? val.tilt : st.angle, st.pf > 0 ? tunnelPhoto() : undefined); world.render(); if (live && ms > 3000) gov.tick(raw); }
   }
   if (Math.abs(f - idx.prediction) < 1) {
     const o = dots.getBoundingClientRect(), pt = (x: number, y: number) => { if (world) { const q = world.project(x, y, 640); return { x: q.x, y: q.y }; } const k = Math.max(W / 390, H / 664), q = FLAT(x, y); return { x: W / 2 + (q[0] - 0.5) * 390 * k, y: H / 2 + (q[1] - 0.5) * 664 * k }; };

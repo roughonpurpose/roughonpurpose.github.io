@@ -114,7 +114,7 @@ export function scenes(app: App, env: Env) {
         if (tidy !== tidyWant) { tidy = app.still ? tidyWant : tidy + Math.sign(tidyWant - tidy) * Math.min(dt * 0.9, Math.abs(tidyWant - tidy)); app.dirty = true; }
         const u = rakeUser ?? (app.still ? 1 : clamp((at('wake', y) - 0.12) / 0.78)), key = u.toFixed(3) + tidy.toFixed(3); if (rakeUser === null) rake.value = String(u * 100); if (key !== lastWake) { lastWake = key; if (u < 0.01 && rakeUser === null) swept = 0; swept = Math.max(swept, u); drawWake(trace, trace.clientWidth || 380, trace.clientHeight || 220, u, swept, tidy, 14); }
       } else if (rakeUser !== null || tidyWant) { rakeUser = null; swept = tidy = tidyWant = 0; poster('wake', 'wake'); $<HTMLInputElement>('input[name=wing]').checked = true; $('#expect').textContent = T.tunnel.b.expect[0]; }
-      notes.place(w && s && s.day < 0.5 ? w : undefined, s?.skin ?? 0, s?.bubble ?? 0, s?.cling ?? 0, vw);
+      notes.place(w && s && s.day < 0.5 && app.beat !== 'peel' ? w : undefined, s?.skin ?? 0, s?.bubble ?? 0, s?.cling ?? 0, vw);
       if (near('team3', y)) drawCurve(app.still ? 1 : at('team3', y));
       if (slots && near('results', y)) { const box = slots.getBoundingClientRect(); [6, 24, 36, 48, 60].forEach((mm, i) => (slots.children[i] as HTMLElement).style.setProperty('--sx', (w ? w.project(mm + 2.75, 0, 640).x : still(LE + (TE - LE) * (mm + 2.75) / 118)) + 'px')); slots.style.setProperty('--sh', Math.max(40, (w ? w.project(36, 8, 640).y : (() => { const q = slots.closest('.beat')?.querySelector('.poster')?.getBoundingClientRect(); return q ? q.top + q.height * 0.71 : vh * 0.7; })()) - 6 - box.top) + 'px'); }
       if (near('trust', y) && !ruleSvg.innerHTML) drawRule();

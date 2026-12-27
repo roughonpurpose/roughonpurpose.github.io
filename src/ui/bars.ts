@@ -37,7 +37,7 @@ export class Bars {
 
 // ---------- the wake ----------
 export const RAKE_X = 300, wide = (x: number, tidy: number) => (1 - 0.40 * tidy) * (12 + 0.15 * Math.max(x - 120, 0));
-/** Air speed behind the wing, as a share of the full speed, y mm off the middle. The same rule moves the grains. */
+/** Air speed behind the wing, as a share of the full speed, y mm off the middle. */
 export const speedAt = (y: number, tidy: number) => { const q = y / (wide(RAKE_X, tidy) * 0.62); return 1 - (0.60 - 0.16 * tidy) * Math.exp(-q * q * 1.3); };
 /** The readout: speed across the wake, filled in as the rake passes. Once the band is on, the first dip stays behind as a dotted line. */
 export function drawWake(svg: SVGSVGElement, w: number, h: number, u: number, seen: number, tidy: number, pad: number) {

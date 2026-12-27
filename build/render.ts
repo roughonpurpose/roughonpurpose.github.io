@@ -25,17 +25,16 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
 
   const bubble = `<section id="bubble" class="scene night" aria-label="The bubble">${T.bubble.map((b, i) => beat('bub' + (i + 1), words(b.h, p(b.p), i ? 'h3' : 'h2'), { cls: i === 1 ? 'right high' : 'high', label: i ? U.sketch : U.calculated, tall: 135 })).join('')}</section>`;
 
-  const B = T.band, band = `<section id="band" class="scene night">${beat('band0', words(B.intro.h, p(B.intro.p) + `<dl class="specs">${B.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`, 'h2'), { label: U.cad, tall: 150 })}
+  const B = T.band, band = `<section id="band" class="scene night">${beat('band0', words(B.intro.h, p(B.intro.p) + `<dl class="specs">${B.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` + p(B.note, 'small'), 'h2'), { label: U.cad, tall: 150 })}
     <ol class="fit">${B.steps.map((s, i) => `<li>${beat('fit' + (i + 1), `<div class="words step"><span class="n" aria-hidden="true">${i + 1}</span>${p(s)}</div>`, { label: U.cad, tall: i === 1 ? 290 : 130 })}</li>`).join('')}</ol>
-    <figure class="solid night edge real" data-beat="real"><img src="${base}img/bench.webp" srcset="${base}img/bench-1200.webp 1200w, ${base}img/bench.webp 2400w" sizes="100vw" alt="${esc(T.bench.photo)}" width="2400" height="1082" loading="lazy" decoding="async"><figcaption><h3>${B.real.h}</h3>${p(B.real.p)}${tag(U.photo)}</figcaption></figure>
     ${beat('cling', words(B.after.h, p(B.after.p)), { cls: 'high', label: U.sketch, tall: 170 })}
     ${beat('peel', `<div class="words play">${`<h3>${B.play.h}</h3>`}${p(B.play.p)}<div class="peeler"><label for="peel">${B.play.control}</label><input id="peel" type="range" min="0" max="100" value="0"><output for="peel" id="peelOut">${B.play.on}</output></div></div>`, { cls: 'high', label: U.sketch, tall: 170 })}</section>`;
 
   const places = `<section id="places" class="scene night">${beat('hop', `<div class="words"><h2>${T.places.five.h}</h2>${p(T.places.five.p)}<div class="stops" role="group" aria-label="${T.places.five.h}">${T.places.list.map(([c, m], i) => `<button type="button" data-hop="${i}"${i ? '' : ' aria-current="true"'}><b>${c} %</b><span>${m} mm</span></button>`).join('')}</div></div>`, { cls: 'high', label: U.calculated, tall: 330 })}
     ${beat('ghosts', words(T.places.one.h, p(T.places.one.p)), { cls: 'high', label: U.cad, tall: 230 })}</section>`;
 
-  const bench = `<section id="bench" class="solid day edge" data-beat="bench">${group ? `<figure class="wide">${img('held/team.webp', T.bench.teamAlt, 1600, 950)}<figcaption>${tag(U.photo)} ${esc(T.bench.team)}</figcaption></figure>` : ''}
-    <div class="cols"><div class="story"><h2>${T.bench.h}</h2>${T.bench.p.map(x => p(x)).join('')}</div>
+  const bench = `<section id="bench" class="solid day edge" data-beat="bench">
+    <div class="cols"><div class="story"><h2>${T.bench.h}</h2>${group ? `<figure class="us">${img('held/team.webp', T.bench.teamAlt, 1600, 950)}<figcaption>${tag(U.photo)} ${esc(T.bench.team)}</figcaption></figure>` : ''}${T.bench.p.map(x => p(x)).join('')}</div>
     <div class="log"><h3>${T.bench.logH}</h3><ol>${T.bench.log.map(([d, t]) => `<li><b>${d}</b><span>${esc(t)}</span></li>`).join('')}</ol></div></div></section>`;
 
   const inside = `<section id="inside" class="scene day">${beat('explode', words(T.inside.a.h, p(T.inside.a.p), 'h2'), { label: U.cad, tall: 170 })}

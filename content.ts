@@ -16,7 +16,7 @@ export const content = {
   open: {
     title: 'Rough on Purpose',
     lede: 'A smooth small wing is not always the best one. We made a thin zigzag band that roughens the wing on purpose, and a printed gauge that puts it in exactly the right place.',
-    who: 'AERO, Innovation Academy. In the wind tunnel at the GTRI ATAS Lab, January 2027.',
+    who: 'AERO. In the wind tunnel at the GTRI ATAS Lab, January 2027.',
     angle: 'Wing angle', hintMouse: 'Move the pointer up and down to tilt the wing.', hintTouch: 'Slide to tilt the wing.', tilt: 'Tilt with the phone', tiltOn: 'Following the phone',
   },
   bubble: [
@@ -35,7 +35,7 @@ export const content = {
     after: { h: 'Now the air clings', p: 'It meets the teeth, turns turbulent and stays on the skin. No bubble.' },
     play: { h: 'Peel it off. Put it back.', p: 'The band comes off clean, so one wing can be bare, then banded, then bare again.', control: 'Peel the band', on: 'Band on: the air clings', off: 'Band off: the bubble is back', mid: 'Peeling' },
     specs: [['Thickness', '0.60 mm'], ['Width', '5.5 mm'], ['Teeth', '90°, one every 5.0 mm'], ['Length', '620 mm, in three strips'], ['Placed to within', '0.3 mm']],
-    real: { h: 'The real one is grey', p: 'This is our wing with a band on it, seen from its end, with the gauges lying behind it. On this site we draw the band rust, so you can always find it.' },
+    note: 'Our real bands are printed in grey. We draw them rust so you can always find them.',
   },
   /** Small names on the picture of the thin layer. */
   notes: { laminar: 'Laminar', bubble: 'Separation bubble', turbulent: 'Turbulent', clings: 'Turbulent, and it clings' },
@@ -48,11 +48,10 @@ export const content = {
   bench: {
     h: 'It started with a drone',
     p: [
-      'In sophomore year at Innovation Academy we were designing a drone, and we wanted it to fly longer on less energy. That search led us to fluid dynamics, and to the bubble. We did nothing about it.',
+      'In sophomore year we were designing a drone, and we wanted it to fly longer on less energy. That search led us to fluid dynamics, and to the bubble. We did nothing about it.',
       'Then we learned CFD, and the bubble started to look like something you could remove. We 3D printed whole wings to try it. But most people cannot print a new wing to fix the one they have.',
       'So we made the fix a strip: something anyone can print, stick on and peel off.',
     ],
-    photo: 'The banded wing on the bench, seen from its end, with the gauges lying behind it.',
     team: 'Shaan Banka, Shaurya Ghadge and Daksh Shah, from left to right.', teamAlt: 'The three team members standing together in the school workshop.',
     log: [
       ['The start', 'The question: could the texture a printer leaves help a small wing?'],
@@ -72,17 +71,17 @@ export const content = {
   },
   microscope: {
     h: 'Two wings, up close',
-    p: 'W2 is the smooth wing: 0.10 mm layers, wet-sanded. W1 is the rough one: 0.28 mm layers, never sanded, never banded. W1 is there to ask a question. Does any roughness help, or only roughness in the right place?',
+    p: 'W1 is the smooth wing: 0.10 mm layers, wet-sanded. W2 is the rough one: 0.28 mm layers, never sanded, never banded. W2 is there to ask a question. Does any roughness help, or only roughness in the right place?',
     stops: [['18', '18 mm from the front edge'], ['48', '48 mm from the front edge'], ['84', '84 mm from the front edge']],
     bandStop: ['60', 'The band’s teeth, 60 mm from the front edge'],
-    left: 'W2, smooth', right: 'W1, rough', control: 'Compare the smooth wing with the rough wing',
+    left: 'W1, smooth', right: 'W2, rough', control: 'Compare the smooth wing with the rough wing',
     note: 'The numbers are places on the wing, not magnification. The ring and the lettering belong to a glass calibration slide lying on top.',
   },
   prediction: {
     h: 'We wrote down the answer first', p: 'Shaurya ran the predictions in XFOIL and saved them in November, before any testing. If we are wrong, everyone will be able to see by how much.',
     stamp: 'Predicted. Saved before testing.',
-    axisY: 'Peak lift-to-drag', axisX: 'Pick a place for the band', speed: 'Speed, as Reynolds number', bare: 'Smooth wing, no band', w2: 'W1, rough',
-    at: 'Band at', none1: 'No band', rough1: 'W1, rough', up: 'Better than no band', down: 'Worse', front: 'front edge', back: 'back edge',
+    axisY: 'Peak lift-to-drag', axisX: 'Pick a place for the band', speed: 'Speed, as Reynolds number', bare: 'Smooth wing, no band', w2: 'W2, rough',
+    at: 'Band at', none1: 'No band', rough1: 'W2, rough', up: 'Better than no band', down: 'Worse', front: 'front edge', back: 'back edge',
     means: 'Peak lift-to-drag is the most lift the wing gets for each unit of drag. Higher is better.',
     say: { best: 'Best of the five. This is the one we expect to win.', more: 'Better than no band, but not the best.', same: 'No better than no band.', less: 'Worse than no band.', early: 'Too far forward, it adds friction.', late: 'Too far back, it acts too late.' },
     best: 'We expect 30 % to win. The best position is predicted to be 30 to 35 % of the chord. A band at 5 % is predicted to be worse than no band.',
@@ -95,7 +94,7 @@ export const content = {
   tunnel: {
     a: { h: 'Then ask a real wind tunnel', p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab. 11 runs: the smooth wing, the rough wing, and the band at all five positions, at up to two speeds.' },
     alt: 'The smooth wing standing upright in the wind tunnel test section during the December fit check. No band on it.', cap: 'The December fit check at the GTRI ATAS Lab. Smooth wing, no band.',
-    b: { h: 'Reading the wake', p: 'Slow air behind the wing means drag. A rake, a row of thin tubes, stands in that air. Two Sensirion SDP810 pressure sensors read the tubes through an Arduino Uno. The tunnel’s balance measures the lift.', control: 'Move the rake across the wake', axis: 'Air speed behind the wing', dip: 'This dip is drag', less: 'A smaller dip, less drag', wing: 'Which wing is in the tunnel?', wings: ['Smooth wing', 'With the band'], expect: ['Each grain is a speck of air. Behind the wing they slow down and roll up into eddies.', 'With the band on, we expect a narrower wake.'] },
+    b: { h: 'Reading the wake', p: 'Slow air behind the wing means drag. A rake, a row of thin tubes, stands in that air. Two Sensirion SDP810 pressure sensors read the tubes through an Arduino Uno. The tunnel’s balance measures the lift.', control: 'Move the rake across the wake', axis: 'Air speed behind the wing', dip: 'This dip is drag', less: 'A smaller dip, less drag', wing: 'Which wing is in the tunnel?', wings: ['Smooth wing', 'With the band'], expect: ['Each dot is a speck of air. Behind the wing they slow down and roll up into eddies.', 'With the band on, we expect a narrower wake.'] },
     rakeAlt: 'The tunnel’s wake rake beside a ruler.', rakeCap: 'The GTRI tunnel’s own rake. The sensors and the reader are ours.',
     c: {
       h: 'When does a difference count?', p: 'Nothing repeats perfectly. So the smooth wing and the best band are each run twice, and we set the rule before testing: a difference counts only if it is bigger than 2√2 times the scatter between repeated runs.',
@@ -104,7 +103,7 @@ export const content = {
   },
   results: { h: 'Results: January 2027', p: 'We have none yet. They will come from the wind tunnel at the GTRI ATAS Lab.', done: 'Peak lift-to-drag', measured: 'measured', none: 'none', predicted: 'predicted', keep: 'Whatever they say, they go here, next to the prediction.' },
   team: {
-    h: 'Three people, three parts', p: 'We are 11th-grade students at Innovation Academy in Alpharetta, Georgia, in the 2026-27 Conrad Challenge.',
+    h: 'Three people, three parts', p: 'We are 11th-grade students in the 2026-27 Conrad Challenge.',
     people: [
       { id: 'daksh', name: 'Daksh Shah', role: 'Leader', made: 'The gauge', p: 'Designed the placement gauges, handles the wing and runs the partnership with the wind tunnel.' },
       { id: 'shaan', name: 'Shaan Banka', role: 'Maker', made: 'The band', p: 'Makes the bands. Calls the runs and works the wake instrument on test days.' },
@@ -137,7 +136,6 @@ export const content = {
     bench: { p: 'We wanted a drone to fly longer. That search led us to fluid dynamics, and to the bubble.', more: 'Read the story' },
     inside: { p: 'Three sections, each printed as two halves, on a 10 mm carbon tube.', hint: 'Drag to open and close it', more: 'See the real one' },
     mic: { p: 'Smooth: 0.10 mm layers, wet-sanded. Rough: 0.28 mm layers, never sanded.', hint: 'Drag across the picture', teeth: 'Teeth', more: 'Why two wings?' },
-    real: 'Our wing, with a band on it. On this site we draw the band rust, so you can always find it.',
     pred: { h: 'We wrote down the answer first', hint: 'Drag along the wing', more: 'All the numbers', calm: 'Predicted gain, by how calm the air is' },
     tunnel: { p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab.', more: 'What we will run' },
     wake: { p: 'Slow air behind the wing means drag. A row of thin tubes reads it.', hint: 'Drag the tubes across', more: 'How we measure it' },
@@ -149,11 +147,11 @@ export const content = {
   },
   thanks: {
     h: 'Thank you',
-    withName: (n: string) => `Thank you to ${n} and the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin, Innovation Academy.`,
-    noName: 'Thank you to the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin, Innovation Academy.',
+    withName: (n: string) => `Thank you to ${n} and the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin.`,
+    noName: 'Thank you to the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin.',
     creditsH: 'Credits',
     credits: ['Photographs: Daksh Shah, Shaan Banka and Shaurya Ghadge.', 'Predictions: Shaurya Ghadge, XFOIL in XFLR5, and SU2.', '3D models: the team’s own CAD files.', 'This website was coded with AI assistance: Claude (Anthropic), December 2026.'],
-    drawnH: 'How the air is drawn', drawn: 'The grains marked “calculated” follow an airflow computed around our wing section without friction, so on its own that airflow has no bubble and no wake. The thin layer, the bubble and the wake are sketches, drawn many times thicker than life.',
+    drawnH: 'How the air is drawn', drawn: 'The dots marked “calculated” follow an airflow computed around our wing section without friction, so on its own that airflow has no bubble and no wake. The thin layer, the bubble and the wake are sketches, drawn many times thicker than life.',
     sourcesH: 'Sources',
     sources: [
       'Drela, M. (1989). XFOIL: An analysis and design system for low Reynolds number airfoils. In <cite>Low Reynolds Number Aerodynamics</cite>, Springer.',

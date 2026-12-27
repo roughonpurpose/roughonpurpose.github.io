@@ -23,14 +23,12 @@ if (document.querySelector('#results table')) rows.filter(r => r.b === 'results'
 KEYS.length = 0; KEYS.push(...rows);
 interface Span { id: string; top: number; end: number; h: number; el: HTMLElement }
 let ui: ReturnType<typeof scenes>;
-let words: Record<string, HTMLElement | null> = {};
 let spans: Span[] = [], pos: number[] = [], solids: { a: number; b: number; el: HTMLElement }[] = [], tones: { a: number; b: number; day: boolean }[] = [], vh = innerHeight, vw = innerWidth, total = 1;
 const off = (el: Element) => el.getBoundingClientRect().top + scrollY;
 function measure() {
   vh = innerHeight; vw = root.clientWidth; total = Math.max(root.scrollHeight - vh, 1);
   spans = $$('[data-beat]').map(el => { const top = off(el), h = el.offsetHeight; return { id: el.dataset.beat!, top, h, end: top + Math.max(h - vh, 0), el }; });
   const by = Object.fromEntries(spans.map(s => [s.id, s])); pos = rows.map(k => { const s = by[k.b]; if (!s) throw new Error('no beat ' + k.b); return s.top + (s.end - s.top) * k.q; });
-  words = Object.fromEntries(spans.map(s => [s.id, s.el.querySelector<HTMLElement>('.words')])); words.hero = $('.title .say'); words.hero2 = $('.dial'); words.wake2 = $('.trace'); words.results = $('#results .frame > p'); words.results2 = $('#results h2');
   solids = $$('.solid').map(el => ({ a: off(el), b: off(el) + el.offsetHeight, el }));
   tones = $$('.scene, .solid').map(el => ({ a: off(el), b: off(el) + el.offsetHeight, day: el.classList.contains('day') }));
   app.world?.resize(vw, $('#world').clientHeight || vh, gov.dpr); ui?.resize(); app.dirty = true;
@@ -74,10 +72,10 @@ function frame(ms: number) {
   const w = app.world; if (w && document.visibilityState === 'visible') {
     const hidden = solids.some(s => s.a <= y && s.b >= y + vh), live = !app.paused; 
     if (!hidden && (live || moved || app.dirty)) {
-      const s = stateAt(y, pos, vw / vh < 0.8, app.still); ui.override(s, y); app.state = s; if (app.beat === 'match' || (app.beat === 'tun1' && $('#tunnelPhoto'))) { const t = s.photo < 0.5 ? T.ui.cad : T.ui.photo; if (label.textContent !== t) label.textContent = t; shown = ''; } const wd = words[app.beat], dark = s.day < 0.5; w.hole(dark && wd ? wd.getBoundingClientRect() : null, dark ? words[app.beat + '2']?.getBoundingClientRect() ?? null : null);
+      const s = stateAt(y, pos, vw / vh < 0.8, app.still); ui.override(s, y); app.state = s; if (app.beat === 'match' || (app.beat === 'tun1' && $('#tunnelPhoto'))) { const t = s.photo >= 0.5 ? T.ui.photo : app.beat === 'tun1' ? T.ui.sketch : T.ui.cad; if (label.textContent !== t) label.textContent = t; shown = ''; }
       const aim = s.angle + (userAngle - s.angle) * s.ptr; w.apply(s, live ? dt : (app.dirty || moved ? -1 : 0), aim, s.pf > 0 ? ui.photo(y) : undefined); w.render(); ui.after(w, s, y); if (live && ms > 3000) gov.tick(raw);
     }
-  } else if (!w) { ui.after(undefined, undefined, y); const tp = $('#tunnelPhoto'); if (tp && app.beat === 'tun1') { label.textContent = +tp.style.opacity < 0.5 ? T.ui.cad : T.ui.photo; shown = ''; } }
+  } else if (!w) { ui.after(undefined, undefined, y); const tp = $('#tunnelPhoto'); if (tp && app.beat === 'tun1') { label.textContent = +tp.style.opacity < 0.5 ? T.ui.sketch : T.ui.photo; shown = ''; } }
   lastY = y; app.dirty = false;
 }
 
