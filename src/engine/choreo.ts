@@ -104,9 +104,6 @@ export const KEYS: Key[] = [
   { b: 'kit', q: 0, s: { kit: 0.12 } },
   { b: 'kit', q: 0.7, s: { kit: 1, px: -60, py: 790, pz: 520, tz: 0 }, m: { py: 1640, pz: 1000 } },
   { b: 'kit', q: 1, s: {} },
-  { b: 'credits', q: 0, s: {} },
-  { b: 'credits', q: 1, s: { ...night, kit: 0, wing: 1, band: 1, bX: 36, roll: 620, press: 900, px: 250, py: 118, pz: 560, tx: 66, ty: 4, tz: 120, fov: 30, ox: -0.02, oy: 0.14, smoke: 0.5, skin: 0, angle: 4, glow: 1 }, m: { ox: 0, oy: 0.10 } },
-  { b: 'end', s: {} },
 ];
 export const cascade = (tall: boolean) => { let cur: State = { ...START }; return KEYS.map(k => (cur = { ...cur, ...k.s, ...(tall ? k.m : {}) })); };
 let tables: Record<string, State[]> | undefined;

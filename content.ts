@@ -11,7 +11,7 @@ export const content = {
   },
   nav: [
     ['open', 'Rough on Purpose'], ['bubble', 'The bubble'], ['band', 'The band goes on'], ['places', 'One wing, five positions'], ['bench', 'How it started'], ['inside', 'Inside the wing'],
-    ['microscope', 'Under the microscope'], ['prediction', 'The prediction'], ['lab', 'The GTRI ATAS Lab'], ['tunnel', 'The tunnel'], ['results', 'Results'], ['team', 'The team'], ['who', 'Who it is for'], ['thanks', 'Thanks and sources'],
+    ['microscope', 'Under the microscope'], ['prediction', 'The prediction'], ['lab', 'The GTRI ATAS Lab'], ['tunnel', 'The tunnel'], ['results', 'Results'], ['team', 'The team'], ['who', 'Who it is for'], ['thanks', 'Partners and sources'],
   ],
   open: {
     title: 'Rough on Purpose',
@@ -91,8 +91,9 @@ export const content = {
   },
   /** The team's own words, on a screen of their own with no heading. */
   lab: 'We are currently testing at the Aerospace, Transportation and Advanced Systems Laboratory in the Georgia Tech Research Institute to make sure our product works in real air conditions. By using different bands at different chord lengths, we hope to back up our simulations with real-world data.',
+  labAlt: 'The wind tunnel laboratory: the open test section, with our wing standing on the desk in front of it.',
   tunnel: {
-    a: { h: 'Then ask a real wind tunnel', p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab. 11 runs: the smooth wing, the rough wing, and the band at all five positions, at up to two speeds.' },
+    a: { h: 'How we are simulating real air conditions at ATAS lab', p: 'In January 2027 the wing goes into the wind tunnel at the GTRI ATAS Lab. 11 runs: the smooth wing, the rough wing, and the band at all five positions, at up to two speeds.' },
     alt: 'The smooth wing standing upright in the wind tunnel test section during the December fit check. No band on it.', cap: 'The December fit check at the GTRI ATAS Lab. Smooth wing, no band.',
     b: { h: 'Reading the wake', p: 'Slow air behind the wing means drag. A rake, a row of thin tubes, stands in that air. Two Sensirion SDP810 pressure sensors read the tubes through an Arduino Uno. The tunnel’s balance measures the lift.', control: 'Move the rake across the wake', axis: 'Air speed behind the wing', dip: 'This dip is drag', less: 'A smaller dip, less drag', wing: 'Which wing is in the tunnel?', wings: ['Smooth wing', 'With the band'], expect: ['Each dot is a speck of air. Behind the wing they slow down and roll up into eddies.', 'With the band on, we expect a narrower wake.'] },
     rakeAlt: 'The tunnel’s wake rake beside a ruler.', rakeCap: 'The GTRI tunnel’s own rake. The sensors and the reader are ours.',
@@ -142,23 +143,18 @@ export const content = {
     trust: { p: 'Only if it is bigger than 2√2 times the scatter between repeated runs.', more: 'Why this rule?' },
     who: { p: 'Student design teams, STEM teachers, and hobby builders.', more: 'Why they need it' },
     kit: 'What it costs us',
-    end: { h: 'Next stop, the tunnel.', more: 'Thanks, credits and sources' },
     close: 'Close', pause: ['Pause the air', 'Let the air move'],
   },
-  thanks: {
-    h: 'Thank you',
-    withName: (n: string) => `Thank you to ${n} and the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin.`,
-    noName: 'Thank you to the GTRI Aerospace, Transportation and Advanced Systems Laboratory for wind tunnel time, and to Dr. Martin.',
-    creditsH: 'Credits',
-    credits: ['Photographs: Daksh Shah, Shaan Banka and Shaurya Ghadge.', 'Predictions: Shaurya Ghadge, XFOIL in XFLR5, and SU2.', '3D models: the team’s own CAD files.', 'This website was coded with AI assistance: Claude (Anthropic), December 2026.'],
-    drawnH: 'How the air is drawn', drawn: 'The dots marked “calculated” follow an airflow computed around our wing section without friction, so on its own that airflow has no bubble and no wake. The thin layer, the bubble and the wake are sketches, drawn many times thicker than life.',
-    sourcesH: 'Sources',
+  /** The footer: where to go, who we work with, what we read, and who to thank. */
+  foot: {
+    contents: 'Contents', partners: 'Our partners', sourcesH: 'Sources',
+    gtri: 'Georgia Tech Research Institute', school: ['Innovation', 'Academy'],
+    thanks: 'Thank you to Dr. Robinson, Dr. Martin and Professor Rob Funk for making our project real.',
     sources: [
-      'Drela, M. (1989). XFOIL: An analysis and design system for low Reynolds number airfoils. In <cite>Low Reynolds Number Aerodynamics</cite>, Springer.',
-      'Gopalarathnam, A., Broughton, B. A., McGranahan, B. D., &amp; Selig, M. S. (2003). Design of low Reynolds number airfoils with trips. <cite>Journal of Aircraft</cite>, 40(4).',
-      'Lissaman, P. B. S. (1983). Low-Reynolds-number airfoils. <cite>Annual Review of Fluid Mechanics</cite>, 15.',
-      'Selig, M. S., &amp; McGranahan, B. D. (2004). Wind tunnel aerodynamic tests of six airfoils for use on small wind turbines. <cite>Journal of Solar Energy Engineering</cite>, 126(4).',
+      ['Drela, 1989', 'Drela, M. (1989). XFOIL: An analysis and design system for low Reynolds number airfoils. In <cite>Low Reynolds Number Aerodynamics</cite>, Springer.'],
+      ['Gopalarathnam and others, 2003', 'Gopalarathnam, A., Broughton, B. A., McGranahan, B. D., &amp; Selig, M. S. (2003). Design of low Reynolds number airfoils with trips. <cite>Journal of Aircraft</cite>, 40(4).'],
+      ['Lissaman, 1983', 'Lissaman, P. B. S. (1983). Low-Reynolds-number airfoils. <cite>Annual Review of Fluid Mechanics</cite>, 15.'],
+      ['Selig and McGranahan, 2004', 'Selig, M. S., &amp; McGranahan, B. D. (2004). Wind tunnel aerodynamic tests of six airfoils for use on small wind turbines. <cite>Journal of Solar Energy Engineering</cite>, 126(4).'],
     ],
-    end: 'Next stop, the tunnel. January 2027.', top: 'Back to the smoke',
   },
 };

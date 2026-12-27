@@ -6,7 +6,7 @@
   <title>%title%</title>
   <meta name="description" content="%description%">
   <!--robots-->
-  <script>if (!/laptop/.test(location.search) && (matchMedia('(max-width: 600px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600))) document.documentElement.className = 'phone';</script>
+  <script>function isPhone() { return !/laptop/.test(location.search) && (matchMedia('(max-width: 600px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 600)); } if (isPhone()) document.documentElement.className = 'phone';</script>
   <meta name="theme-color" content="#0D1524">
   <meta property="og:type" content="website">
   <meta property="og:title" content="%title%">

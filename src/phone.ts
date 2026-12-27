@@ -1,5 +1,5 @@
 // The phone version. One idea per screen: the 3D plays in the top part, a sentence sits at the bottom, and your thumb does the work.
-import { World, TUNNEL, cover, type Photo } from './engine/world'; import { KEYS, inTunnel, rollOut, cascade, type State } from './engine/choreo'; import { Governor } from './engine/quality';
+import { World, TUNNEL, cover, type Photo } from './engine/world'; import { KEYS, inTunnel, rollOut, cascade, type State } from './engine/choreo'; import { Governor } from './engine/quality'; import { logos } from './ui/logos';
 import { content as T } from '../content'; import P from './data/predictions.json'; import { Bars, Notes, drawWake, judge, type Ground } from './ui/bars'; import { yt } from './engine/smoke';
 
 const $ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<E>(s)!, $$ = <E extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<E>(s)];
@@ -94,7 +94,6 @@ const scene: Record<string, (t: number) => State> = {
   results: () => D('results', 0.5, { oy: -0.08, band: 0 }),
   team: () => { const g = [D('team1', 0.5, { oy: -0.17 }), D('team2', 0.6, { oy: -0.16 }), D('team3', 0.5, { oy: -0.02, wing: 0 })]; return whoT >= 1 ? g[who] : mix(g[whoFrom], g[who], smooth(0, 1, whoT)); },
   kit: t => D('kit', 0.7 * smooth(0, 2.2, t + 0.25), { oy: -0.25, px: -560, py: 1040, pz: 6, tx: 44, tz: 6 }),
-  thanks: () => D('end', 0.5, { oy: -0.13 }),
 };
 /** Still pictures of these same screens, for phones without WebGL. Made by scripts/phone-stills.mjs. FLAT is where the band positions fall in them. */
 const FLAT = (x: number, y: number) => [0.0685 + 0.007439 * x, 0.434 - 0.004338 * y], variant: Record<string, () => number> = { band: () => +banded, fit: () => step, places: () => val.place, team: () => who, prediction: () => bars.pick, wake: () => tidyWant };
@@ -177,4 +176,4 @@ async function start() {
 }
 new ResizeObserver(measure).observe(box); document.fonts?.ready.then(() => { dirty = true; });
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as any).aero = { cards: cards.map(c => c.id), go: (id: string, s = 0) => box.scrollTo({ top: (idx[id] + s) * H, behavior: 'instant' }), set, gov, world: () => world, clock, spot: (x: number, y: number) => { const q = world!.project(x, y, 640); return [q.x / W, q.y / H]; } };
-requestAnimationFrame(frame); start();
+requestAnimationFrame(frame); start(); logos(() => paused || still);

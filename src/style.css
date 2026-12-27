@@ -121,11 +121,18 @@ fieldset { border: 0; padding: 0; display: flex; } legend { font-size: 14px; col
 .whoIntro { padding: 40px var(--pad) clamp(80px, 10vw, 150px); } .whoIntro > p { max-width: 58ch; margin-top: 28px; font-size: 18px; } .quotes { display: grid; gap: 44px; } .whoIntro .held, .whoIntro .quotes { margin-top: 70px; } .held .quotes { margin-top: 10px; } .quotes figure:nth-of-type(2) { margin-left: 12vw; } .quotes figure:nth-of-type(3) { margin-left: 24vw; } .quotes blockquote { font: 420 clamp(22px, 2.1vw, 33px)/1.25 var(--display); max-width: 32em; } .quotes figcaption { margin-top: 12px; font-size: 15px; color: var(--soft); }
 .prices { margin-top: 26px; } .prices div { padding: 15px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 130px 1fr; align-items: baseline; } .prices dt { font: 560 22px/1.1 var(--display); } .prices dd { display: flex; gap: 18px; align-items: baseline; } .prices b { font-size: 30px; font-weight: 400; min-width: 66px; } .prices span { font-size: 15px; }
 .next { padding: clamp(80px, 11vw, 170px) var(--pad) clamp(110px, 13vw, 200px); } .next p { max-width: 54ch; margin-top: 24px; font-size: 18px; } .next .ruleline { font: 520 clamp(32px, 4.6vw, 76px)/1.03 var(--display); max-width: 18ch; margin-top: 44px; letter-spacing: -.012em; } .video { margin-top: 70px; } .video h3 { margin-bottom: 18px; } .video iframe { width: min(860px, 100%); aspect-ratio: 16/9; border: 0; }
-/* 12 Thanks */
-.credits { padding: 120px var(--pad) 100px; display: grid; align-content: center; gap: 34px; } .credits > .big { max-width: 46ch; } .cols3 { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 5vw; margin-top: 40px; font-size: 16px; } .cols3 h3 { font-size: 26px; margin-bottom: 16px; } .cols3 p + p, .cols3 li + li { margin-top: 12px; }
-.endline { position: absolute; left: var(--pad); top: 15svh; } .endline p { font: 520 clamp(34px, 5vw, 80px)/1 var(--display); max-width: 15ch; } .endline a { display: inline-block; margin-top: 28px; padding: 10px 0; }
+/* The lab, faint, behind the team's own words */
+.labbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 40%; opacity: .26; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); } #lab .statement { position: relative; } .labtag { position: absolute; right: var(--pad); bottom: 112px; }
+/* 12 The footer */
+.foot { display: grid; grid-template-columns: 2.1fr 1fr; gap: clamp(48px, 5vw, 84px) 7vw; padding: clamp(64px, 7vw, 120px) var(--pad) 128px; } .foot h2 { font-size: 26px; line-height: 1.1; margin-bottom: 18px; } .foot ul { columns: 3; column-gap: 3vw; } .foot li { break-inside: avoid; }
+.foot nav a { display: inline-block; padding: 7px 0; font: 500 clamp(18px, 1.45vw, 23px)/1.2 var(--display); text-decoration: none; } .foot nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.src details { border-top: 1px solid var(--line); } .src details:last-child { border-bottom: 1px solid var(--line); } .src summary { padding: 11px 0; font-size: 16px; cursor: pointer; } .src details p { font-size: 14.5px; line-height: 1.5; color: var(--soft); padding: 0 0 16px; }
+.partners { grid-column: 1 / -1; display: flex; align-items: center; gap: clamp(36px, 5vw, 80px); border-top: 1px solid var(--line); padding-top: 34px; } .partners h2 { margin: 0; }
+.logo { position: relative; display: flex; align-items: center; gap: 14px; } .logo img { display: block; transition: opacity .8s; } .logo span { font: 640 21px/1.02 var(--display); transition: opacity .8s; } .logo canvas { position: absolute; max-width: none; pointer-events: none; transition: opacity .8s; } .logo.blown img, .logo.blown span { opacity: 0; } .gtri img { width: 236px; height: auto; } .school img { width: 70px; height: auto; }
+.ty { grid-column: 1 / -1; font-size: 15px; color: rgb(220 230 245 / .62); }
 
 @media (max-width: 820px) {
+  .foot { grid-template-columns: 1fr; min-height: calc(100svh + 40px); align-content: center; } .foot ul { columns: 2; }
   .cols, .predmore .cols, .cols3, .mv { grid-template-columns: 1fr; gap: 54px; } .words h2 { font-size: 40px; } .words h3 { font-size: 34px; } .words p, .words h2 + p, .words h3 + p { margin-top: 12px; }
   .stage > .words:not(.play)::before, .person::before { content: ''; position: absolute; inset: -46px calc(var(--pad) * -1) -90px; z-index: -1; background: linear-gradient(transparent, var(--bg) 26%); } .high .stage > .words::before { inset: -100px calc(var(--pad) * -1) -40px; background: linear-gradient(var(--bg) 74%, transparent); }
   .words.step { gap: 16px; } .words.step .n { font-size: 84px; } .words.step p { font-size: 23px; } .specs { font-size: 14px; } .specs div { padding: 5px 0; } .stops b { font-size: 17px; } .stops button { font-size: 11px; }
@@ -169,7 +176,7 @@ fieldset { border: 0; padding: 0; display: flex; } legend { font-size: 14px; col
   .held-photo { height: 44svh; top: 52px; }
   .frame { top: 84px; } .frame h2 { font-size: 12.4vw; } .frame > p { margin-top: 16px; } .slots { top: calc(100% + 22px); }
   .person h3 { font-size: 11.4vw; } .prices { margin-top: 14px; } .prices div { padding: 7px 0; } #who .words .small { font-size: 13px; }
-  .cols, .credits { padding-top: 84px; } .trust .words p { margin-top: 14px; } .rule svg { height: 220px; } .verdict { font-size: 34px; margin: 4px 0 14px; }
+  .cols { padding-top: 84px; } .trust .words p { margin-top: 14px; } .rule svg { height: 220px; } .verdict { font-size: 34px; margin: 4px 0 14px; }
 }
 @media (max-width: 600px) { .title h1 { font-size: min(21vw, 12.4svh); } }
 @media (max-width: 600px) and (max-height: 640px) { .title .small { display: none; } }

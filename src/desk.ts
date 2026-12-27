@@ -3,7 +3,7 @@ import Lenis from 'lenis';
 import { World } from './engine/world';
 import { KEYS, stateAt, type Key, type State } from './engine/choreo';
 import { Governor } from './engine/quality';
-import { scenes } from './ui/scenes'; import { content as T } from '../content';
+import { scenes } from './ui/scenes'; import { logos } from './ui/logos'; import { content as T } from '../content';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!, $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)').matches, base = './';
@@ -94,3 +94,4 @@ function fallback() { root.classList.add('no-webgl'); $('#world').hidden = true;
 new ResizeObserver(() => measure()).observe(document.body); addEventListener('resize', measure); document.fonts?.ready.then(measure);
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) (window as any).aero = { app, spans: () => spans, gov, measure };
 requestAnimationFrame(frame); start();
+logos(() => app.paused || app.still);

@@ -3,8 +3,7 @@
 // The held items themselves live in held/, which git ignores until its switch is on.
 export const launch = {
   quotes: true,         // all three speakers said yes to their words            -> held/quotes.json
-  labPhotos: true,      // our contact at the wind tunnel said yes to both photos -> held/photos/
-  tunnelName: false,       // the same person said yes to their name                -> held/names.json
+  labPhotos: true,      // our contact at the wind tunnel said yes to the photos  -> held/photos/
   groupPhoto: true,     // the three of us together, in "It started with a drone" -> held/photos/team.webp
   teamPhotos: false,    // add held/photos/daksh.webp, shaan.webp, shaurya.webp first
   video: '',            // paste the unlisted YouTube link between the quotes

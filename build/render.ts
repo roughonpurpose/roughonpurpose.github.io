@@ -4,10 +4,13 @@ import type { Launch } from '../launch';
 import pred from '../src/data/predictions.json';
 import { phone } from './phone';
 
-export interface Held { quotes: { text: string; name: string; who: string }[]; tunnel: string; photos: string[] }
+export interface Held { quotes: { text: string; name: string; who: string }[]; photos: string[] }
 type Results = typeof import('../results.json');
 const esc = (s: string) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const p = (s: string, c = '') => `<p${c ? ` class="${c}"` : ''}>${esc(s)}</p>`;
+
+/** The two logos, in one light colour. src/ui/logos.ts lets them settle out of the air the first time they are seen. */
+export const partners = () => `<div class="partners"><h2>${T.foot.partners}</h2><div class="logo gtri"><img src="./img/logo/gtri.webp" alt="${T.foot.gtri}" width="390" height="66"></div><div class="logo school"><img src="./img/logo/innovation-academy.webp" alt="" width="298" height="315"><span>${T.foot.school.join(' <br>')}</span></div></div>`;
 
 export function render(L: Launch, R: Results, H: Held, review: boolean) {
   const base = './', img = (f: string, alt: string, w: number, h: number, extra = '') => `<img src="${base}${f}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" ${extra}>`;
@@ -43,7 +46,7 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
   const M = T.microscope, pic = (f: string) => `${base}img/${f}.webp`;
   const mic = `<section id="microscope" class="scene day">${beat('mic', `<div class="words"><h2>${M.h}</h2>${p(M.p)}</div>
     <div class="lens" id="lens"><div class="glass">${M.stops.map(([n], i) => `<div class="slide${i ? '' : ' on'}"><img src="${pic(`rough_${n}mm`)}" alt="The rough wing under the microscope, ${n} mm from the front edge" width="444" height="375" loading="lazy"><div class="wrap"><img src="${pic(`smooth_${n}mm`)}" alt="The smooth wing under the microscope, ${n} mm from the front edge" width="444" height="375" loading="lazy"></div></div>`).join('')}<div class="slide"><img src="${pic('band_60mm')}" alt="${esc(M.bandStop[1])}" width="444" height="375" loading="lazy"></div><i class="cut"></i></div>
-      <div class="lensui"><p class="where" id="where" aria-live="polite">${M.stops[0][1]}</p><div class="cmp"><span>${M.left}</span><input id="cmp" type="range" min="0" max="100" value="50" aria-label="${M.control}"><span>${M.right}</span></div></div></div>
+      <div class="lensui"><p class="where" id="where" aria-live="polite">${M.stops[0][1]}</p><div class="cmp"><span>${M.right}</span><input id="cmp" type="range" min="0" max="100" value="50" aria-label="${M.control}"><span>${M.left}</span></div></div></div>
     <p class="small micnote">${esc(M.note)}</p>`, { label: U.photo, tall: 460 })}</section>`;
 
   const P = T.prediction, names = ['bare', '5', '20', '30', '40', '50', 'rough'], nm: Record<string, string> = { bare: P.bare, rough: P.w2 }, A = ['0', '4.3', '20.1'], AT = [[P.none, P.none], ['about 4 %', '0.6 %'], ['up to 20 %', 'up to 5.2 %']];
@@ -52,7 +55,7 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
       <fieldset><legend>${P.speed}</legend><label><input type="radio" name="re" value="re_50000" checked><span>50,000</span></label><label><input type="radio" name="re" value="re_100000"><span>100,000</span></label></fieldset><p class="small">${esc(P.means)}</p></div>
     <div class="chart" id="chart"><svg role="img" aria-label="${P.axisY}: ${names.map(n => `${nm[n] ?? `band at ${n} %`} ${u[n].re_50000}`).join(', ')}, at Reynolds number 50,000"></svg></div>`, { cls: 'high', label: U.predicted, tall: 250 })}
     <div class="solid night predmore" data-beat="predmore"><div class="cols"><div>${p(P.best, 'big')}<h3 class="airH">${P.air}</h3><table class="air"><thead><tr><th scope="col">${P.gain}</th><th scope="col" class="num">Re 50,000</th><th scope="col" class="num">Re 100,000</th></tr></thead><tbody>${P.airs.map((a, i) => `<tr><th scope="row">${a}<i style="--g:${+A[i] / 20.1}"></i></th><td>${AT[i][0]}</td><td>${AT[i][1]}</td></tr>`).join('')}</tbody></table>${p(P.airNote, 'small')}${p(P.cfd, 'small')}</div><details open><summary>${P.table}</summary><table><thead><tr>${P.tableHead.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${names.map(n => `<tr${n === '30' ? ' class="win"' : ''}><th scope="row">${nm[n] ?? `Band at ${n}&nbsp;%`}</th><td>${u[n].re_50000.toFixed(1)}</td><td>${u[n].re_100000.toFixed(1)}</td></tr>`).join('')}</tbody></table></details></div></div></section>
-  <section id="lab" class="solid night edge full" data-beat="lab" aria-label="The GTRI ATAS Lab"><div class="statement">${p(T.lab, 'labsay')}</div></section>`;
+  <section id="lab" class="solid night edge full" data-beat="lab" aria-label="The GTRI ATAS Lab">${lab ? img('held/lab.webp', T.labAlt, 1800, 1065, 'class="labbg"') : ''}<div class="statement">${p(T.lab, 'labsay')}</div>${lab ? `<span class="tag labtag">${esc(U.photo)}</span>` : ''}</section>`;
 
   const Q = T.tunnel, tunnel = `<section id="tunnel" class="scene night">${beat('tun1', `${lab ? `<div class="held-photo" id="tunnelPhoto" data-src="${base}held/tunnel.webp">${L.labPhotos ? '' : wait('Tunnel photo')}<img src="${base}held/tunnel.webp" alt="${esc(Q.alt)}" width="1400" height="2102" loading="lazy" decoding="async"><p class="cap">${esc(Q.cap)}</p></div>` : ''}${words(Q.a.h, p(Q.a.p), 'h2')}`, { cls: lab ? 'withphoto' : '', label: lab ? U.photo : U.sketch, tall: lab ? 460 : 200 })}
     ${beat('wake', `<div class="words"><h3>${Q.b.h}</h3>${p(Q.b.p)}<fieldset class="which"><legend>${Q.b.wing}</legend>${Q.b.wings.map((t, i) => `<label><input type="radio" name="wing" value="${i}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</fieldset><p id="expect" class="small" aria-live="polite">${Q.b.expect[0]}</p><div class="rakeui"><label for="rake">${Q.b.control}</label><input id="rake" type="range" min="0" max="100" value="0"></div></div><div class="trace"><svg id="trace" role="img" aria-label="${Q.b.axis}. ${Q.b.dip}."></svg></div>`, { cls: 'high', label: U.sketch, tall: 300 })}
@@ -73,15 +76,16 @@ export function render(L: Launch, R: Results, H: Held, review: boolean) {
     ${beat('kit', `<div class="words"><h3>${O.kitH}</h3><dl class="prices">${O.kit.map(([a, b, c]) => `<div><dt>${b}</dt><dd><b>${a}</b><span>${c}</span></dd></div>`).join('')}</dl>${p(O.price, 'strong')}${p(O.est, 'small')}</div>`, { cls: 'right', label: U.cad, tall: 190 })}
     <div class="solid day next" data-beat="next"><h3>${O.nextH}</h3>${p(O.next)}${p(O.rule, 'ruleline')}${held(!!L.video, 'Video', () => `<div class="video"><h3>${O.videoH}</h3><button class="btn" id="video" data-video="${esc(L.video)}">${O.videoPlay}</button></div>`)}</div></section>`;
 
-  const K = T.thanks, thank = L.tunnelName && H.tunnel ? p(K.withName(H.tunnel), 'big') : p(K.noName, 'big') + (review && H.tunnel ? `<div class="held">${wait('With the name')}${p(K.withName(H.tunnel))}</div>` : '');
-  const thanks = `<section id="thanks" class="scene night"><div class="solid night edge full credits" data-beat="credits"><h2>${K.h}</h2>${thank}<div class="cols3"><div><h3>${K.creditsH}</h3>${K.credits.map(c => p(c)).join('')}</div><div><h3>${K.drawnH}</h3>${p(K.drawn)}</div><div><h3>${K.sourcesH}</h3><ul>${K.sources.map(s => `<li>${s}</li>`).join('')}</ul></div></div></div>
-    ${beat('end', `<div class="endline"><p>${esc(K.end)}</p><a href="#open">${K.top}</a></div>`, { label: U.calculated, tall: 120 })}</section>`;
+  const K = T.foot, foot = `<footer id="thanks" class="solid night edge foot">
+    <nav aria-label="${K.contents}"><h2>${K.contents}</h2><ul>${T.nav.filter(([id]) => id !== 'thanks').map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>
+    <div class="src"><h2>${K.sourcesH}</h2>${K.sources.map(([n, s]) => `<details name="source"><summary>${n}</summary><p>${s}</p></details>`).join('')}</div>
+    ${partners()}<p class="ty">${esc(K.thanks)}</p></footer>`;
 
   const ticks = Array.from({ length: 13 }, (_, i) => `<i style="--x:${i / 12}"${i % 3 ? '' : ` data-n="${i * 10}"`}></i>`).join('') + T.places.list.map(([c, m]) => `<b style="--x:${+m / 120}" title="${c} %, ${m} mm"></b>`).join('');
   return `<a class="skip" href="#text">${U.skip}</a><canvas id="world" aria-hidden="true"></canvas><div id="load" aria-hidden="true"><svg viewBox="0 0 240 10" preserveAspectRatio="none"><path pathLength="100" d="M0 10 ${Array.from({ length: 24 }, (_, i) => `L${i * 10 + 5} 0L${i * 10 + 10} 10`).join('')}"/></svg></div>
   <header class="top"><a href="#open" class="mark" aria-label="AERO, back to the start"><span>AERO</span><svg viewBox="0 0 80 5" aria-hidden="true"><path d="M0 5 ${Array.from({ length: 8 }, (_, i) => `L${i * 10 + 5} 0L${i * 10 + 10} 5`).join('')}"/></svg></a><div class="tools"><button id="pause" type="button" aria-pressed="false">${U.pause}</button><button id="menu" type="button" aria-expanded="false" aria-controls="contents">${U.contents}</button></div></header>
   <nav id="contents" aria-label="${U.contents}" hidden><ol>${T.nav.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>
-  <main id="text">${open}${bubble}${band}${places}${bench}${inside}${mic}${prediction}${tunnel}${results}${team}${who}${thanks}</main>
+  <main id="text">${open}${bubble}${band}${places}${bench}${inside}${mic}${prediction}${tunnel}${results}${team}${who}${foot}</main>
   <p id="label" class="tag" aria-hidden="true">${U.calculated}</p><p id="stillnote" hidden>${U.stills}</p><div id="turn"><p>${U.turn}</p><button type="button" class="btn">${U.turnOk}</button></div>
   <div id="ruler" aria-hidden="true"><div class="scale">${ticks}<em></em></div></div>
   <template id="phone">${phone(L, R, H)}</template>`;

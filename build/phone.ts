@@ -1,7 +1,7 @@
 // The phone version's page. Same facts and same words as the laptop version, cut into one idea per screen.
 // It is written into a <template>, and index.html swaps it in on phones. Items whose switch is off are simply left out here.
 import { content as T } from '../content';
-import type { Launch } from '../launch'; import type { Held } from './render';
+import type { Launch } from '../launch'; import { partners, type Held } from './render';
 import pred from '../src/data/predictions.json';
 type Results = typeof import('../results.json');
 const esc = (s: string) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), p = (s: string, c = '') => `<p${c ? ` class="${c}"` : ''}>${esc(s)}</p>`;
@@ -30,7 +30,7 @@ export function phone(L: Launch, R: Results, H: Held) {
   sheet('rule', T.tunnel.c.h, p(T.tunnel.c.p));
   sheet('price', F.kit, p(T.who.est) + p(T.who.price));
   sheet('why', T.who.h, p(T.who.p));
-  sheet('credits', T.thanks.h, `${p(L.tunnelName && H.tunnel ? T.thanks.withName(H.tunnel) : T.thanks.noName)}<h3>${T.thanks.creditsH}</h3>${T.thanks.credits.map(c => p(c)).join('')}<h3>${T.thanks.drawnH}</h3>${p(T.thanks.drawn)}<h3>${T.thanks.sourcesH}</h3><ul>${T.thanks.sources.map(s => `<li>${s}</li>`).join('')}</ul>`);
+  sheet('sources', T.foot.sourcesH, `<ul>${T.foot.sources.map(([, s]) => `<li>${s}</li>`).join('')}</ul>`);
 
   const rows = Object.entries(R.peak_lift_to_drag) as [string, { re_50000: number | null; re_100000: number | null }][], [t0, t1] = T.open.title.split(' on ');
   const filled = R.published ? `<table class="got"><thead><tr><th scope="col">${T.results.done}</th><th class="num" scope="col">Re 50,000</th><th class="num" scope="col">Re 100,000</th></tr></thead><tbody>${rows.map(([n, v]) => `<tr><th scope="row">${nm(n)}</th>${(['re_50000', 're_100000'] as const).map(re => `<td><b>${v[re] ?? T.results.none}</b><small>${T.results.predicted} ${u[n][re].toFixed(1)}</small></td>`).join('')}</tr>`).join('')}</tbody></table>${R.in_one_sentence ? p(R.in_one_sentence) : ''}${R.counts === null ? '' : p(R.counts ? T.tunnel.c.yes : T.tunnel.c.no, 'verdict')}` : '';
@@ -43,11 +43,11 @@ export function phone(L: Launch, R: Results, H: Held) {
     card('fit', { label: U.cad, cls: 'fit', top: `<button type="button" class="tapnext" id="fitNext" aria-label="Next step"></button>`, body: `<div class="segs" role="group" aria-label="${F.fit.h}">${T.band.steps.map((_, i) => `<button type="button" data-fit="${i}" aria-label="${F.fit.step} ${i + 1}"><i></i></button>`).join('')}</div><h2>${F.fit.h}</h2><div class="steps" aria-live="polite">${T.band.steps.map((s, i) => `<p${i ? '' : ' class="on"'}><b>${i + 1}</b><span>${esc(s)}</span></p>`).join('')}</div>` }),
     card('places', { label: U.calculated, h: T.places.five.h, top: pad('place', T.places.five.h, 0, 4, 2), body: `${p(F.places.p)}<p class="mmline"><output id="mm">36 mm</output> <span>from the front edge</span></p>${chips('place', T.places.five.h, T.places.list.map(([c]) => c + ' %'), 2)}` }),
     card('one', { label: U.cad, h: T.places.one.h, body: p(F.one.p) }),
-    card('bench', { day: true, solid: true, label: U.photo, h: T.bench.h, cls: 'photo-top group', top: L.groupPhoto && H.photos.includes('team.webp') ? `<div class="pic">${img('held/team.webp', T.bench.teamAlt, 1600, 950)}</div>` : '', body: `${L.groupPhoto ? p(T.bench.team, 'small') : ''}${p(F.bench.p)}${more('story', F.bench.more)}` }),
+    card('bench', { day: true, solid: true, label: U.photo, h: T.bench.h, cls: 'photo-top group', top: L.groupPhoto && H.photos.includes('team.webp') ? `<div class="pic">${img('held/team.webp', T.bench.teamAlt, 1600, 950)}</div>` : '', body: `${L.groupPhoto ? p(T.bench.team, 'small') : ''}${p(F.bench.p)}${p(T.bench.p[2], 'tall')}${more('story', F.bench.more)}` }),
     card('inside', { day: true, label: U.cad, h: T.inside.a.h, top: pad('open3d', F.inside.hint, 0, 100, 0), body: `${p(F.inside.p)}${hint(F.inside.hint)}${more('real', F.inside.more)}` }),
     card('microscope', { day: true, solid: true, label: U.photo, h: T.microscope.h, cls: 'mic', top: `<div class="scope" id="scope">${T.microscope.stops.map(([n], i) => `<div class="shot${i ? '' : ' on'}">${img(`img/rough_${n}mm.webp`, `The rough wing under the microscope, ${n} mm from the front edge`, 444, 375)}<div class="cutaway">${img(`img/smooth_${n}mm.webp`, `The smooth wing under the microscope, ${n} mm from the front edge`, 444, 375)}</div></div>`).join('')}<div class="shot teeth">${img('img/band_60mm.webp', T.microscope.bandStop[1], 444, 375)}</div><i class="split"></i><span class="who l">${T.microscope.left}</span><span class="who r">${T.microscope.right}</span>${pad('cut', T.microscope.control, 4, 96, 50)}</div>`, body: `${p(F.mic.p)}${chips('stop', T.microscope.h, [...T.microscope.stops.map(([n]) => n + ' mm'), F.mic.teeth])}<p class="small" id="stopText" aria-live="polite">${T.microscope.stops[0][1]}</p>${more('wings', F.mic.more)}` }),
     card('prediction', { label: U.predicted, h: F.pred.h, cls: 'pred', top: `<svg id="dots" role="img" aria-label="${T.prediction.axisY}: ${names.map(n => `${nm(n).replace('&nbsp;', ' ')} ${u[n].re_50000}`).join(', ')}, at Reynolds number 50,000"></svg>${pad('pick', T.prediction.axisX, 0, 4, 2)}`, body: `<p class="betline" aria-live="polite"><b id="betAt">${T.prediction.at} 30 %</b> <span id="betT">${T.prediction.say.best}</span></p>${hint(F.pred.hint)}${chips('re', T.prediction.speed, ['Re 50,000', 'Re 100,000'])}${more('numbers', F.pred.more)}` }),
-    card('lab', { solid: true, cls: 'plab', body: p(T.lab, 'labsay') }),
+    card('lab', { solid: true, cls: 'plab', label: L.labPhotos ? U.photo : undefined, top: L.labPhotos ? img('held/lab.webp', T.labAlt, 1800, 1065).replace('<img', '<img class="labbg"') : '', body: p(T.lab, 'labsay') }),
     card('tunnel', { label: U.sketch, h: T.tunnel.a.h, body: `${p(F.tunnel.p)}${more('runs', F.tunnel.more)}` }),
     ...(L.labPhotos ? [card('fitcheck', { label: U.sketch, h: T.tunnel.cap.split('. ')[0], cls: 'photo-all', top: `<div class="pic">${img('held/tunnel.webp', T.tunnel.alt, 1400, 2102)}</div>`, body: p(T.tunnel.cap.split('. ')[1]) })] : []),
     card('wake', { label: U.sketch, h: T.tunnel.b.h, top: `<svg id="trace" class="ptrace" role="img" aria-label="${T.tunnel.b.axis}. ${T.tunnel.b.dip}."></svg>${pad('rake', T.tunnel.b.control, 0, 100, 0)}`, body: `${p(F.wake.p)}${chips('wing', T.tunnel.b.wing, T.tunnel.b.wings)}${hint(F.wake.hint)}${more('wake', F.wake.more)}` }),
@@ -58,7 +58,7 @@ export function phone(L: Launch, R: Results, H: Held) {
     card('who', { day: true, solid: true, h: T.who.h, cls: 'pwho', body: `${p(F.who.p)}${L.quotes ? `<div class="reel" tabindex="0" role="group" aria-label="${T.who.quotesH}">${H.quotes.map(q => `<figure><blockquote>“${esc(q.text)}”</blockquote><figcaption><b>${esc(q.name)}</b><br>${esc(q.who)}</figcaption></figure>`).join('')}</div>` : ''}${more('why', F.who.more)}` }),
     card('kit', { day: true, label: U.cad, h: T.who.kitH, body: `<dl class="pkit">${T.who.kit.map(([a, b, c]) => `<div><dt>${b}<small>${c}</small></dt><dd>${a}</dd></div>`).join('')}</dl>${p(T.who.price, 'strong')}${more('price', F.kit)}` }),
     card('next', { day: true, solid: true, cls: 'pnext', h: T.who.nextH, body: `${p(T.who.next)}${p(T.who.rule, 'ruleline')}` }),
-    card('thanks', { label: U.calculated, h: F.end.h, body: `${p(T.thanks.noName, 'small')}${more('credits', F.end.more)}<a href="#open" class="more">${T.thanks.top}</a>` }),
+    card('thanks', { solid: true, cls: 'pfoot', body: `<nav aria-label="${T.foot.contents}"><h2>${T.foot.contents}</h2><ul>${T.nav.filter(([id]) => id !== 'thanks').map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>${partners()}<div class="last">${more('sources', T.foot.sourcesH)}<p class="ty">${esc(T.foot.thanks)}</p></div>` }),
   ];
   return cards.join('') + sheets.join('');
 }
