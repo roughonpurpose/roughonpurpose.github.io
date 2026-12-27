@@ -99,9 +99,9 @@ const scene: Record<string, (t: number) => State> = {
 const FLAT = (x: number, y: number) => [0.0685 + 0.007439 * x, 0.434 - 0.004338 * y], variant: Record<string, () => number> = { band: () => +banded, fit: () => step, places: () => val.place, team: () => who, prediction: () => bars.pick, wake: () => tidyWant };
 const flatPic = (el: HTMLElement, id: string) => { if (!scene[id] || id === 'fitcheck') return; const n = `./img/phone/${id}${variant[id] ? '-' + variant[id]() : ''}.webp`; if (el.dataset.pic !== n && Math.abs(el.getBoundingClientRect().top) < H * 1.5) { el.dataset.pic = n; el.style.backgroundImage = `url(${n})`; } };
 /** The tunnel photo comes up through the 3D wing once you arrive, and gives way to it again as you leave. */
-const shot = document.querySelector<HTMLElement>('.photo-all .pic'), shotTag = shot?.parentElement?.querySelector('.tag'); let shown = -1;
+const shot = document.querySelector<HTMLElement>('.photo-all .pic'), shotTag = shot?.parentElement?.querySelector<HTMLElement>('.tag'); let shown = -1;
 const tunnelPhoto = (): Photo | undefined => { if (!shot) return; const [ax, ay] = getComputedStyle(shot.firstElementChild!).objectPosition.split(' ').map(v => parseFloat(v) / 100); return { ...TUNNEL, rect: cover(TUNNEL, shot.offsetLeft, shot.offsetTop, shot.offsetWidth, shot.offsetHeight, ax, ay) }; };
-const showPhoto = (v: number) => { if (!shot || Math.abs(v - shown) < 0.004) return; shown = v; shot.style.opacity = String(v); shotTag!.textContent = v < 0.5 ? T.ui.sketch : T.ui.photo; };
+const showPhoto = (v: number) => { if (!shot || Math.abs(v - shown) < 0.004) return; shown = v; shot.style.opacity = String(v); shotTag!.style.visibility = v < 0.5 ? '' : 'hidden'; };
 /** Little shows that play by themselves until you take over. */
 const demo: Record<string, (t: number) => void> = {
   open: t => set('tilt', 4 + 2.6 * Math.sin(t * 0.9)), inside: t => set('open3d', 100 * smooth(0.5, 2.6, t)), rake: () => { }, microscope: t => { if (t < 4.2) set('cut', 50 + 32 * Math.sin(t * 1.5)); },

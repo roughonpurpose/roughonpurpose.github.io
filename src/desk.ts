@@ -3,7 +3,7 @@ import Lenis from 'lenis';
 import { World } from './engine/world';
 import { KEYS, stateAt, type Key, type State } from './engine/choreo';
 import { Governor } from './engine/quality';
-import { scenes } from './ui/scenes'; import { logos } from './ui/logos'; import { content as T } from '../content';
+import { scenes } from './ui/scenes'; import { logos } from './ui/logos';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!, $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)').matches, base = './';
@@ -72,10 +72,10 @@ function frame(ms: number) {
   const w = app.world; if (w && document.visibilityState === 'visible') {
     const hidden = solids.some(s => s.a <= y && s.b >= y + vh), live = !app.paused; 
     if (!hidden && (live || moved || app.dirty)) {
-      const s = stateAt(y, pos, vw / vh < 0.8, app.still); ui.override(s, y); app.state = s; if (app.beat === 'match' || (app.beat === 'tun1' && $('#tunnelPhoto'))) { const t = s.photo >= 0.5 ? T.ui.photo : app.beat === 'tun1' ? T.ui.sketch : T.ui.cad; if (label.textContent !== t) label.textContent = t; shown = ''; }
+      const s = stateAt(y, pos, vw / vh < 0.8, app.still); ui.override(s, y); app.state = s; label.classList.toggle('bare', s.photo >= 0.5 && (app.beat === 'match' || app.beat === 'tun1'));
       const aim = s.angle + (userAngle - s.angle) * s.ptr; w.apply(s, live ? dt : (app.dirty || moved ? -1 : 0), aim, s.pf > 0 ? ui.photo(y) : undefined); w.render(); ui.after(w, s, y); if (live && ms > 3000) gov.tick(raw);
     }
-  } else if (!w) { ui.after(undefined, undefined, y); const tp = $('#tunnelPhoto'); if (tp && app.beat === 'tun1') { label.textContent = +tp.style.opacity < 0.5 ? T.ui.sketch : T.ui.photo; shown = ''; } }
+  } else if (!w) { ui.after(undefined, undefined, y); const tp = $('#tunnelPhoto'); label.classList.toggle('bare', app.beat === 'match' || (!!tp && app.beat === 'tun1' && +tp.style.opacity >= 0.5)); }
   lastY = y; app.dirty = false;
 }
 

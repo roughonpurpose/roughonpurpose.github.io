@@ -6,12 +6,12 @@ export const content = {
   },
   ui: {
     skip: 'Skip to the text', pause: 'Pause the air', play: 'Let the air move', contents: 'Contents', close: 'Close', waiting: 'waiting for a yes', draft: 'draft words, for the team to rewrite',
-    calculated: 'calculated', sketch: 'sketch, not to scale', predicted: 'predicted', photo: 'photo: the team', cad: 'the team’s own 3D model',
+    calculated: 'calculated', sketch: 'sketch, not to scale', predicted: 'predicted', cad: 'the team’s own 3D model',
     turn: 'This page is built for an upright phone.', turnOk: 'Carry on sideways', stills: 'Still version: no WebGL here',
   },
   nav: [
     ['open', 'Rough on Purpose'], ['bubble', 'The bubble'], ['band', 'The band goes on'], ['places', 'One wing, five positions'], ['bench', 'How it started'], ['inside', 'Inside the wing'],
-    ['microscope', 'Under the microscope'], ['prediction', 'The prediction'], ['lab', 'The GTRI ATAS Lab'], ['tunnel', 'The tunnel'], ['results', 'Results'], ['team', 'The team'], ['who', 'Who it is for'], ['thanks', 'Partners and sources'],
+    ['microscope', 'Under the microscope'], ['prediction', 'The prediction'], ['lab', 'The GTRI ATAS Lab'], ['tunnel', 'The tunnel'], ['results', 'Results'], ['team', 'The team'], ['who', 'Who it is for'], ['thanks', 'Sources and thanks'],
   ],
   open: {
     title: 'Rough on Purpose',
@@ -106,9 +106,9 @@ export const content = {
   team: {
     h: 'Three people, three parts', p: 'We are 11th-grade students in the 2026-27 Conrad Challenge.',
     people: [
-      { id: 'daksh', name: 'Daksh Shah', role: 'Leader', made: 'The gauge', p: 'Designed the placement gauges, handles the wing and runs the partnership with the wind tunnel.' },
-      { id: 'shaan', name: 'Shaan Banka', role: 'Maker', made: 'The band', p: 'Makes the bands. Calls the runs and works the wake instrument on test days.' },
-      { id: 'shaurya', name: 'Shaurya Ghadge', role: 'Analyst', made: 'The curve', p: 'Runs the XFOIL and CFD predictions, the data and the statistics.' },
+      { id: 'daksh', name: 'Daksh Shah', role: 'Testing and Data Lead', p: 'Designed the placement gauges and built the sensor that reads the wake. Leads the wind tunnel testing with the engineer at GTRI, and the data analysis that follows.' },
+      { id: 'shaan', name: 'Shaan Banka', role: 'Build and CAD Lead', p: 'Designed and 3D printed both wings, the mount that holds them in the tunnel, and the zigzag band.' },
+      { id: 'shaurya', name: 'Shaurya Ghadge', role: 'Aerodynamics and Simulation Lead', p: 'Models the airflow in XFOIL and CFD. Predicted the best place for the band before any testing.' },
     ],
     curve: 'Lift-to-drag against wing angle, at Reynolds number 50,000', curveBare: 'no band', curveBand: 'band at 30 %',
     mission: ['Mission', 'Help anyone who flies a small aircraft at low Reynolds number, in the most cost-efficient way possible.'],
@@ -147,7 +147,7 @@ export const content = {
   },
   /** The footer: where to go, who we work with, what we read, and who to thank. */
   foot: {
-    contents: 'Contents', partners: 'Our partners', sourcesH: 'Sources',
+    contents: 'Contents', sourcesH: 'Sources',
     gtri: 'Georgia Tech Research Institute', school: ['Innovation', 'Academy'],
     thanks: 'Thank you to Dr. Robinson, Dr. Martin and Professor Rob Funk for making our project real.',
     sources: [
